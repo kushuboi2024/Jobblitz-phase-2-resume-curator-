@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#08080D">
+<title>JobBlitz Apply</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#08080D;--s1:#0F0F17;--s2:#15151F;--s3:#1C1C28;
+  --b1:#252535;--b2:#303045;
+  --text:#EEEDF8;--muted:#9190B0;--ghost:#4A4A68;
+  --acc:#FF5C00;--acc2:#FF7A30;
+  --acc-dim:rgba(255,92,0,0.12);--acc-glow:rgba(255,92,0,0.2);
+  --green:#2DD67B;--green-dim:rgba(45,214,123,0.1);
+  --blue:#5BA8FF;--blue-dim:rgba(91,168,255,0.1);
+  --red:#FF5177;--red-dim:rgba(255,81,119,0.1);
+  --amber:#FFB830;--amber-dim:rgba(255,184,48,0.1);
+  --mono:'DM Mono',monospace;--sans:'Lato',sans-serif;--display:'Syne',sans-serif;
+  --radius:14px;
+}
+html,body{height:100%;background:var(--bg);overscroll-behavior:none}
+body{font-family:var(--sans);font-size:14px;line-height:1.5;color:var(--text);-webkit-font-smoothing:antialiased;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+::-webkit-scrollbar{width:2px}::-webkit-scrollbar-thumb{background:var(--b2);border-radius:2px}
+.app{max-width:480px;margin:0 auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;position:sticky;top:0;z-index:100;background:var(--bg);border-bottom:1px solid var(--b1)}
+.logo{font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:-.3px;display:flex;align-items:center;gap:8px}
+.logo-spark{width:26px;height:26px;background:var(--acc);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px}
+.cost-chip{font-family:var(--mono);font-size:10px;color:var(--muted);background:var(--s2);border:1px solid var(--b1);padding:3px 9px;border-radius:100px;display:flex;align-items:center;gap:5px;cursor:pointer}
+.status-dot{width:5px;height:5px;border-radius:50%;background:var(--red);flex-shrink:0}
+.status-dot.ok{background:var(--green)}
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);z-index:100;background:var(--s1);border-top:1px solid var(--b1);display:flex;padding-bottom:env(safe-area-inset-bottom);width:100%;max-width:480px}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px 8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nav-icon{font-size:18px;line-height:1}
+.nav-label{font-family:var(--display);font-size:9px;font-weight:600;color:var(--ghost);letter-spacing:.04em;text-transform:uppercase}
+.nav-item.active .nav-label{color:var(--acc)}
+.nav-item.active .nav-icon{filter:drop-shadow(0 0 6px var(--acc-glow))}
+.panel{display:none;padding:14px 16px}
+.panel.active{display:block}
+.section-label{font-family:var(--mono);font-size:9px;font-weight:500;color:var(--ghost);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.field{margin-bottom:12px}
+.field-label{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:5px;display:block;font-family:var(--display);letter-spacing:.03em}
+textarea,input[type=text],input[type=password]{width:100%;background:var(--s2);border:1px solid var(--b1);color:var(--text);padding:10px 12px;border-radius:10px;font-size:13px;font-family:var(--sans);outline:none;transition:border-color .15s,box-shadow .15s;resize:none;-webkit-appearance:none;line-height:1.5}
+textarea:focus,input:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-dim)}
+textarea::placeholder,input::placeholder{color:var(--ghost)}
+.btn{display:flex;align-items:center;justify-content:center;gap:7px;border:none;border-radius:11px;cursor:pointer;font-family:var(--display);font-weight:700;transition:all .15s;-webkit-tap-highlight-color:transparent;letter-spacing:.01em}
+.btn-full{width:100%;padding:13px}
+.btn-primary{background:var(--acc);color:white;font-size:14px}
+.btn-primary:hover{background:var(--acc2)}
+.btn-primary:active{transform:scale(.98)}
+.btn-primary:disabled{background:var(--ghost);cursor:not-allowed}
+.btn-outline{background:transparent;color:var(--muted);border:1px solid var(--b2);font-size:12px}
+.btn-outline:hover{background:var(--s2);color:var(--text)}
+.btn-gen{background:var(--s2);color:var(--text);border:1px solid var(--b1);font-size:12px;padding:10px 14px;border-radius:10px;width:100%;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;cursor:pointer;transition:all .15s;-webkit-tap-highlight-color:transparent}
+.btn-gen:hover{border-color:var(--acc);background:var(--acc-dim)}
+.btn-gen .gen-cost{font-family:var(--mono);font-size:9px;color:var(--ghost)}
+.btn-gen.done{border-color:var(--green);background:var(--green-dim)}
+.btn-gen.loading{border-color:var(--amber);background:var(--amber-dim);animation:pulse .9s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+.card{background:var(--s1);border:1px solid var(--b1);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.card-title{font-family:var(--display);font-size:13px;font-weight:700;color:var(--text);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.pill{font-family:var(--mono);font-size:9px;font-weight:500;padding:2px 8px;border-radius:100px;letter-spacing:.05em}
+.pill-acc{background:var(--acc-dim);color:var(--acc)}
+.pill-green{background:var(--green-dim);color:var(--green)}
+.pill-blue{background:var(--blue-dim);color:var(--blue)}
+.output{background:var(--s2);border:1px solid var(--b1);border-radius:10px;padding:12px;font-size:12px;color:var(--text);line-height:1.7;white-space:pre-wrap;word-break:break-word;max-height:320px;overflow-y:auto}
+.output-editable{background:var(--s2);border:1px solid var(--b1);border-radius:10px;padding:12px;font-size:12px;color:var(--text);line-height:1.7;word-break:break-word;min-height:160px;max-height:360px;overflow-y:auto;outline:none;white-space:pre-wrap}
+.output-editable:focus{border-color:var(--acc)}
+.new-kw{background:var(--amber-dim);color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:1px 5px;font-size:11px;cursor:pointer;font-family:var(--mono)}
+.new-kw-note{font-size:11px;color:var(--amber);font-family:var(--mono);margin-bottom:8px;padding:6px 10px;background:var(--amber-dim);border-radius:8px;line-height:1.5;display:none}
+.output-actions{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap;align-items:center}
+.copy-btn{display:flex;align-items:center;gap:4px;padding:6px 12px;border-radius:7px;border:1px solid var(--b2);background:transparent;color:var(--muted);font-size:10px;font-family:var(--mono);cursor:pointer;transition:all .15s}
+.copy-btn:hover{background:var(--s2);color:var(--text)}
+.copy-btn.copied{background:var(--green-dim);color:var(--green);border-color:var(--green)}
+.dl-btn{display:flex;align-items:center;gap:4px;padding:6px 12px;border-radius:7px;border:1px solid var(--acc-dim);background:var(--acc-dim);color:var(--acc);font-size:10px;font-family:var(--mono);cursor:pointer;transition:all .15s}
+.dl-btn:hover{background:var(--acc);color:white}
+.tpl-select{background:var(--s2);border:1px solid var(--b1);color:var(--muted);padding:5px 8px;border-radius:7px;font-size:10px;font-family:var(--mono);outline:none;cursor:pointer}
+.inline-result{display:none;margin-top:8px;margin-bottom:4px}
+.inline-result.visible{display:block}
+.expand-header{display:flex;align-items:center;justify-content:space-between;padding:11px 12px;background:var(--s2);border:1px solid var(--b1);border-radius:10px;cursor:pointer;margin-bottom:2px;transition:border-color .15s}
+.expand-header.open{border-color:var(--acc);background:var(--acc-dim);border-radius:10px 10px 0 0;margin-bottom:0}
+.expand-title{font-family:var(--display);font-size:12px;font-weight:700;color:var(--text);flex:1;line-height:1.3}
+.expand-arrow{font-size:10px;color:var(--ghost);margin-left:8px;transition:transform .2s;flex-shrink:0}
+.expand-header.open .expand-arrow{transform:rotate(180deg)}
+.expand-body{display:none;padding:12px;background:var(--s2);border:1px solid var(--acc);border-top:none;border-radius:0 0 10px 10px;margin-bottom:8px}
+.expand-body.open{display:block}
+.expand-answer{font-size:12px;color:var(--muted);line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.expand-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.stat-row{display:flex;gap:8px;margin-bottom:12px}
+.stat{flex:1;background:var(--s2);border:1px solid var(--b1);border-radius:10px;padding:9px;text-align:center}
+.stat-val{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--text)}
+.stat-lbl{font-size:9px;color:var(--ghost);margin-top:2px}
+.divider{height:1px;background:var(--b1);margin:14px 0}
+.repeat-item{background:var(--s2);border:1px solid var(--b1);border-radius:10px;padding:12px;margin-bottom:10px;position:relative}
+.repeat-remove{position:absolute;top:10px;right:10px;background:transparent;border:none;color:var(--ghost);font-size:16px;cursor:pointer;padding:2px 6px;border-radius:5px}
+.repeat-remove:hover{background:var(--red-dim);color:var(--red)}
+.add-btn{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;padding:9px;border-radius:9px;border:1px dashed var(--b2);background:transparent;color:var(--ghost);font-size:11px;font-family:var(--mono);cursor:pointer;transition:all .15s;letter-spacing:.05em}
+.add-btn:hover{border-color:var(--acc);color:var(--acc);background:var(--acc-dim)}
+.hist-item{background:var(--s1);border:1px solid var(--b1);border-radius:12px;padding:13px;margin-bottom:10px;cursor:pointer;transition:border-color .15s}
+.hist-item:hover{border-color:var(--acc)}
+.hist-company{font-family:var(--display);font-size:13px;font-weight:700;color:var(--text)}
+.hist-role{font-size:12px;color:var(--muted);margin-top:2px}
+.hist-meta{font-family:var(--mono);font-size:10px;color:var(--ghost);margin-top:6px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.mark-btn{font-family:var(--mono);font-size:9px;padding:2px 8px;border-radius:100px;border:1px solid var(--b2);background:transparent;color:var(--ghost);cursor:pointer;transition:all .15s}
+.mark-btn:hover{border-color:var(--green);color:var(--green)}
+.badge-applied{background:var(--green-dim);color:var(--green);padding:2px 7px;border-radius:100px;font-size:9px;font-family:var(--mono)}
+.empty{text-align:center;padding:48px 20px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.empty-icon{font-size:36px;opacity:.15}
+.empty-title{font-family:var(--display);font-size:14px;font-weight:700;color:var(--muted)}
+.empty-sub{font-size:12px;color:var(--ghost);max-width:240px;line-height:1.6}
+.toast{position:fixed;bottom:calc(78px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(10px);background:var(--s3);color:var(--text);border:1px solid var(--b2);padding:8px 18px;border-radius:100px;font-size:12px;font-weight:600;font-family:var(--display);opacity:0;transition:all .22s;pointer-events:none;white-space:nowrap;z-index:999;box-shadow:0 4px 24px rgba(0,0,0,.6)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.hidden{display:none!important}
+.mt8{margin-top:8px}
+.mb0{margin-bottom:0!important}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="topbar">
+  <div class="logo"><div class="logo-spark">⚡</div>Apply</div>
+  <div class="cost-chip" id="cost-chip">
+    <div class="status-dot" id="dot-header"></div>
+    <span id="hdr-cost">$0.0000</span>
+  </div>
+</div>
+
+<!-- APPLY -->
+<div class="panel active" id="panel-apply">
+  <div class="field">
+    <label class="field-label">Job Description</label>
+    <textarea id="jd-input" rows="5" placeholder="Paste the full job description here..."></textarea>
+  </div>
+  <div style="display:flex;gap:8px;margin-bottom:12px">
+    <div class="field" style="flex:1;margin-bottom:0"><input type="text" id="company-input" placeholder="Company name"></div>
+    <div class="field" style="flex:1;margin-bottom:0"><input type="text" id="role-input" placeholder="Role title"></div>
+  </div>
+  <div class="field"><input type="text" id="link-input" placeholder="Job link (optional)"></div>
+  <div class="stat-row">
+    <div class="stat"><div class="stat-val" id="stat-session">$0.0000</div><div class="stat-lbl">session</div></div>
+    <div class="stat"><div class="stat-val" id="stat-total">$0.0000</div><div class="stat-lbl">total</div></div>
+    <div class="stat"><div class="stat-val" id="stat-today">0</div><div class="stat-lbl">today</div></div>
+  </div>
+  <div class="divider"></div>
+  <div class="section-label">Generate</div>
+
+  <button class="btn-gen" id="gbtn-resume" onclick="generate('resume')">
+    <span style="display:flex;align-items:center;gap:8px"><span>📄</span><span style="font-family:var(--display);font-weight:700;font-size:12px">Tailored Resume</span></span>
+    <span class="gen-cost">~$0.005</span>
+  </button>
+  <div class="inline-result" id="result-resume">
+    <div class="card mb0">
+      <div class="card-title">Tailored Resume <span class="pill pill-acc">Generated</span></div>
+      <div class="new-kw-note" id="kw-note">Highlighted words were added by AI. Tap any to remove if not accurate.</div>
+      <div class="output-editable" id="out-resume" contenteditable="true"></div>
+      <div class="output-actions">
+        <button class="copy-btn" onclick="copyResume()">Copy</button>
+        <select class="tpl-select" id="tpl-select">
+          <option value="modern">Modern (Orange)</option>
+          <option value="minimal">Minimal (Black)</option>
+          <option value="classic">Classic (Navy)</option>
+        </select>
+        <button class="dl-btn" onclick="exportPDF()">Export PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-gen" id="gbtn-email" onclick="generate('email')">
+    <span style="display:flex;align-items:center;gap:8px"><span>✉️</span><span style="font-family:var(--display);font-weight:700;font-size:12px">Cold Email</span></span>
+    <span class="gen-cost">~$0.001</span>
+  </button>
+  <div class="inline-result" id="result-email">
+    <div class="card mb0">
+      <div class="card-title">Cold Email <span class="pill pill-blue">Generated</span></div>
+      <div class="output" id="out-email"></div>
+      <div class="output-actions"><button class="copy-btn" onclick="copyOut('email')">Copy</button></div>
+    </div>
+  </div>
+
+  <button class="btn-gen" id="gbtn-dm" onclick="generate('dm')">
+    <span style="display:flex;align-items:center;gap:8px"><span>💬</span><span style="font-family:var(--display);font-weight:700;font-size:12px">LinkedIn DM</span></span>
+    <span class="gen-cost">~$0.001</span>
+  </button>
+  <div class="inline-result" id="result-dm">
+    <div class="card mb0">
+      <div class="card-title">LinkedIn DM <span class="pill pill-green">Generated</span></div>
+      <div class="output" id="out-dm"></div>
+      <div class="output-actions"><button class="copy-btn" onclick="copyOut('dm')">Copy</button></div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="section-label">Application Q&A</div>
+  <div id="apply-questions"></div>
+  <button class="btn btn-outline btn-full" style="margin-top:4px" onclick="addCustomQ()">+ Custom question for this JD</button>
+  <div class="divider"></div>
+  <button class="btn btn-primary btn-full" onclick="saveToHistory()">Save to History</button>
+  <button class="btn btn-outline btn-full mt8" onclick="resetApply()">Clear / New Application</button>
+</div>
+
+<!-- QUESTIONS -->
+<div class="panel hidden" id="panel-questions">
+  <div class="section-label">Default Questions</div>
+  <p style="font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.6">Permanent answers used as base. AI tailors them per JD when you click "Tailor to JD".</p>
+  <div id="questions-list"></div>
+  <button class="add-btn" onclick="addDefaultQ()">+ ADD QUESTION</button>
+</div>
+
+<!-- HISTORY -->
+<div class="panel hidden" id="panel-history">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+    <div class="section-label" style="margin-bottom:0">Applications</div>
+    <button class="copy-btn" onclick="exportHistory()">Export JSON</button>
+  </div>
+  <div id="history-list"></div>
+</div>
+
+<!-- PROFILE -->
+<div class="panel hidden" id="panel-profile">
+  <div class="section-label">Personal Info</div>
+  <div class="card">
+    <div class="field"><label class="field-label">Full Name</label><input type="text" id="pr-name"></div>
+    <div style="display:flex;gap:8px">
+      <div class="field" style="flex:1"><label class="field-label">Email</label><input type="text" id="pr-email"></div>
+      <div class="field" style="flex:1"><label class="field-label">Phone</label><input type="text" id="pr-phone"></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <div class="field" style="flex:1"><label class="field-label">LinkedIn</label><input type="text" id="pr-linkedin"></div>
+      <div class="field" style="flex:1"><label class="field-label">GitHub</label><input type="text" id="pr-github"></div>
+    </div>
+    <div class="field" style="margin-bottom:0"><label class="field-label">Location</label><input type="text" id="pr-location"></div>
+  </div>
+  <div class="section-label">Experience</div>
+  <div id="exp-list"></div>
+  <button class="add-btn" style="margin-bottom:14px" onclick="addExp()">+ ADD ROLE</button>
+  <div class="section-label">Projects</div>
+  <div id="proj-list"></div>
+  <button class="add-btn" style="margin-bottom:14px" onclick="addProj()">+ ADD PROJECT</button>
+  <div class="section-label">Education</div>
+  <div class="card">
+    <div class="field"><label class="field-label">Degree</label><input type="text" id="pr-degree"></div>
+    <div style="display:flex;gap:8px">
+      <div class="field" style="flex:2"><label class="field-label">Institution</label><input type="text" id="pr-inst"></div>
+      <div class="field" style="flex:1"><label class="field-label">Year</label><input type="text" id="pr-year"></div>
+    </div>
+    <div class="field" style="margin-bottom:0"><label class="field-label">Coursework</label><input type="text" id="pr-coursework"></div>
+  </div>
+  <div class="section-label">Skills</div>
+  <div class="card">
+    <div class="field"><label class="field-label">Payments / Domain</label><textarea id="pr-skills-payments" rows="2"></textarea></div>
+    <div class="field"><label class="field-label">Technical</label><textarea id="pr-skills-tech" rows="2"></textarea></div>
+    <div class="field" style="margin-bottom:0"><label class="field-label">Product</label><textarea id="pr-skills-product" rows="2"></textarea></div>
+  </div>
+  <button class="btn btn-primary btn-full" onclick="saveProfile()">Save Profile</button>
+  <div style="height:20px"></div>
+</div>
+
+<!-- SETTINGS -->
+<div class="panel hidden" id="panel-settings">
+  <div class="card">
+    <div class="card-title">API Key
+      <div style="display:flex;align-items:center;gap:5px;font-size:11px;font-family:var(--mono);font-weight:400">
+        <div class="status-dot" id="dot-settings"></div><span id="api-status">Not set</span>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:10px"><input type="password" id="api-key-input" placeholder="sk-ant-..."></div>
+    <button class="btn btn-primary btn-full" onclick="saveApiKey()">Save Key</button>
+  </div>
+  <div class="card">
+    <div class="card-title">Cost Tracker</div>
+    <div class="stat-row" style="margin-bottom:10px">
+      <div class="stat"><div class="stat-val" id="set-tokens">0</div><div class="stat-lbl">total tokens</div></div>
+      <div class="stat"><div class="stat-val" id="set-cost">$0.0000</div><div class="stat-lbl">all time</div></div>
+      <div class="stat"><div class="stat-val" id="set-apps">0</div><div class="stat-lbl">total apps</div></div>
+    </div>
+    <button class="btn btn-outline btn-full" onclick="resetCosts()">Reset Tracker</button>
+  </div>
+  <div class="card">
+    <div class="card-title">Import History</div>
+    <div class="field" style="margin-bottom:10px"><textarea id="import-json" rows="3" placeholder="Paste exported JSON..."></textarea></div>
+    <button class="btn btn-outline btn-full" onclick="importHistory()">Import</button>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<div class="bottom-nav">
+  <div class="nav-item active" id="nav-apply" onclick="showPanel('apply')"><div class="nav-icon">✍️</div><div class="nav-label">Apply</div></div>
+  <div class="nav-item" id="nav-questions" onclick="showPanel('questions')"><div class="nav-icon">❓</div><div class="nav-label">Q&A</div></div>
+  <div class="nav-item" id="nav-history" onclick="showPanel('history')"><div class="nav-icon">📋</div><div class="nav-label">History</div></div>
+  <div class="nav-item" id="nav-profile" onclick="showPanel('profile')"><div class="nav-icon">👤</div><div class="nav-label">Profile</div></div>
+  <div class="nav-item" id="nav-settings" onclick="showPanel('settings')"><div class="nav-icon">⚙️</div><div class="nav-label">Settings</div></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- PDF preview iframe (hidden) -->
+<iframe id="pdf-frame" style="display:none"></iframe>
+
+<script>
+const IN_COST  = 0.80 / 1e6
+const OUT_COST = 4.00 / 1e6
+const MODEL    = 'claude-haiku-4-5-20251001'
+let rawResumeText = ''
+
+// ── default data ──────────────────────────────────────────────────────────────
+const DP = {
+  name:'Kushagra Singhal', email:'kushagra.singhal.iitd@gmail.com',
+  phone:'+91 9717790301', linkedin:'linkedin.com/in/kushagra-singhal001',
+  github:'github.com/kushuboi2024', location:'Mumbai',
+  experience:[
+    { title:'Product Manager, UPI Platform', company:'ICICI Bank', period:'Aug 2024 - Present', location:'Mumbai',
+      bullets:'Owned platform decoupling of CBS from UPI switch for P2M payments, reducing merchant payment failures by 40%\nArchitected deferred booking mechanism for EMI on RuPay Credit Card via UPI, eliminating transaction timeouts on a high-stakes payment path\nLed UPI account discovery revamp, migrating from multi-system orchestration to a single DEH API call, enabling family banking and joint account users to access UPI seamlessly\nImplemented ICD (Interoperable Cardless Cash Deposit) for ICICI UPI apps, from NPCI documentation review through UAT certification and production rollout\nLaunched Autopay and Standing Instructions on RuPay Credit Card, building recurring payment infrastructure covering e-mandate lifecycle, failure handling, and fallout recovery\nDrove SDK integrations with partner apps (Aditya Birla, Tata Neu) to enable RuPay CC feature consumption, defining API contracts and integration certification requirements\nManaged full delivery lifecycle across NPCI DOU sign-off, BRD authoring, test case design, joint certification with peer banks, and production sign-off' },
+    { title:"Founder's Office Intern", company:'Clovia', period:'May 2023 - Jul 2023', location:'Noida',
+      bullets:'Reduced shipping costs by 40% by revamping packaging strategy and optimising carton configurations across fulfillment tiers\nAchieved 15% increase in conversion by personalising user journey on web application\nImproved NPS collection system, increasing response rates by 5%' }
+  ],
+  projects:[
+    { name:'JobBlitz - AI Job Discovery Agent', stack:'Python, Playwright, FastAPI, Claude API', link:'github.com/kushuboi2024',
+      bullets:'Built an AI-powered job discovery agent that scrapes LinkedIn, hits Greenhouse and Lever APIs directly for Razorpay, PhonePe, CRED, Groww and others, and uses browser automation for companies without public APIs\nImplemented rule-based scoring engine across 5 dimensions with zero API cost; Claude API mode for deep reasoning\nPlugin architecture where each company is a self-contained function, supporting Greenhouse, Lever, Next.js, and custom ATS platforms' },
+    { name:'Recipe Reel - Swiggy Builders 2026', stack:'Claude API, Swiggy MCP, oEmbed', link:'funny-florentine-f0e102.netlify.app',
+      bullets:'Share any food reel, AI identifies the dish, ingredients matched to real branded Instamart SKUs, cart filled in one tap\nSmart ingredient clustering across saved reels; creator monetisation layer with affiliate revenue on every order' }
+  ],
+  education:{ degree:'B.Tech, Production and Industrial Engineering', institution:'IIT Delhi', year:'2020-2024', coursework:'Game Theory, Probability and Statistics, Stochastic Processes, Queuing Theory, Operations Research' },
+  skills:{ payments:'UPI, NPCI integrations, RuPay Credit Card, CBS architecture, API orchestration, BRD authoring, e-mandate, Standing Instructions, merchant payments', tech:'Python, Playwright, FastAPI, Claude API, SQL, Postman, Power BI, Git', product:'Roadmap planning, stakeholder management, UAT certification, cross-functional delivery, growth products, customer-facing products, merchant integrations' }
+}
+
+const DQ = [
+  {id:1,q:'Why do you want to join this company?',a:"I'm drawn to [Company] because of its approach to [relevant product area]. Having spent 2 years building payments infrastructure at ICICI Bank, working on UPI, RuPay Credit Card and NPCI integrations, I want to apply that depth to a product that directly impacts end users rather than sitting behind the scenes. [Company]'s focus on [specific area] is exactly the kind of problem I want to own end to end."},
+  {id:2,q:'What is the hardest challenge you faced and how did you solve it?',a:"The hardest challenge was architecting the deferred booking mechanism for EMI on RuPay Credit Card via UPI. The problem was that our CBS system was too slow to respond synchronously during a UPI transaction, causing timeouts on a high-stakes payment path. NPCI required a SUCCESS response within milliseconds, but CBS needed several seconds to process EMI booking. I redesigned the flow to return a synchronous SUCCESS to NPCI immediately while handling the CBS posting asynchronously in the background, with a robust reconciliation layer to catch any failures. This eliminated transaction timeouts entirely and unblocked a payment path used by millions of users."},
+  {id:3,q:'What is your biggest strength and how does it help you?',a:"My biggest strength is translating complex technical constraints into clean product decisions. At ICICI Bank, most of my work sat at the intersection of NPCI protocols, core banking architecture, and user-facing payment flows, three domains that rarely speak the same language. Being able to read a technical spec, understand its downstream implications, and convert it into an execution-ready BRD that engineering, compliance, and business all align on has been my core differentiator. It means I rarely need to choose between what is technically feasible and what is good for the user. I find the path that satisfies both."},
+  {id:4,q:'What is your weakness?',a:"I sometimes go too deep into technical details when a higher-level view would serve the conversation better. Working closely with engineering teams at ICICI Bank gave me a strong grasp of system architecture, but early on I would bring that depth into stakeholder discussions where a one-line summary was all that was needed. I have learned to read the room, lead with the outcome, and offer the depth only when it adds value. I am still working on this but it has improved significantly."},
+  {id:5,q:'Name 2-3 problem statements you found challenging and your approach.',a:"First, CBS decoupling from the UPI switch. CBS was a synchronous dependency on every P2M transaction, causing merchant payment failures whenever CBS had latency spikes. I redesigned the transaction flow to make CBS asynchronous, reducing merchant payment failures by 40%.\n\nSecond, UPI account discovery for joint and family banking accounts. The existing flow routed through multiple systems causing latency. I led the migration to a single DEH API call, enabling joint account holders to access UPI for the first time.\n\nThird, building JobBlitz. Different companies use completely different ATS platforms. I designed a plugin architecture where each company is a self-contained function, so each integration gets exactly the right approach."},
+  {id:6,q:'Why should we hire you?',a:"Three reasons. First, I ship. In 2 years at ICICI Bank I have taken multiple products from NPCI documentation to production. I know what end-to-end ownership looks like at scale. Second, I build. I built JobBlitz, an AI job discovery agent, in one week while job hunting. It scrapes LinkedIn, hits Greenhouse and Lever APIs, uses browser automation, and scores every role automatically. I do not just think about products, I make them. Third, I move fast. The combination of payments domain depth, technical fluency, and a builder mindset means I can go from problem to shipped product faster than most PMs."}
+]
+
+// ── state ─────────────────────────────────────────────────────────────────────
+let S = {
+  apiKey: '',
+  profile: JSON.parse(JSON.stringify(DP)),
+  questions: JSON.parse(JSON.stringify(DQ)),
+  costs: {sessionTokens:0, sessionCost:0, totalTokens:0, totalCost:0, totalApps:0},
+  history: [],
+  today: new Date().toDateString(),
+  todayCount: 0,
+  cur: {resume:'', email:'', dm:'', answers:{}}
+}
+
+// ── persist ───────────────────────────────────────────────────────────────────
+function persist() {
+  try {
+    localStorage.setItem('jba3', JSON.stringify({
+      apiKey: S.apiKey, profile: S.profile, questions: S.questions,
+      costs: {...S.costs, sessionTokens:0, sessionCost:0},
+      history: S.history.slice(0,100),
+      today: S.today, todayCount: S.todayCount
+    }))
+  } catch(e) { toast('Storage full') }
+}
+
+function hydrate() {
+  try {
+    const d = JSON.parse(localStorage.getItem('jba3') || '{}')
+    if (d.apiKey)                       S.apiKey    = d.apiKey
+    if (d.profile)                      S.profile   = {...DP, ...d.profile}
+    if (d.questions && d.questions.length) S.questions = d.questions
+    if (d.costs)                        S.costs     = {...S.costs, ...d.costs, sessionTokens:0, sessionCost:0}
+    if (d.history)                      S.history   = d.history
+    if (d.today === new Date().toDateString()) S.todayCount = d.todayCount || 0
+  } catch(e) {}
+}
+
+// ── navigation ────────────────────────────────────────────────────────────────
+function showPanel(p) {
+  ;['apply','questions','history','profile','settings'].forEach(id => {
+    document.getElementById('panel-'+id).classList.toggle('active', id===p)
+    document.getElementById('panel-'+id).classList.toggle('hidden', id!==p)
+    document.getElementById('nav-'+id).classList.toggle('active', id===p)
+  })
+  if (p==='questions') renderDefaultQuestions()
+  if (p==='history')   renderHistory()
+  if (p==='profile')   renderProfile()
+  if (p==='settings')  renderSettings()
+  if (p==='apply')     renderApplyQuestions()
+}
+
+// ── prompt builder ────────────────────────────────────────────────────────────
+function buildResumePrompt(jd, company, role) {
+  const p = S.profile
+  const expText = (p.experience||[]).map(r =>
+    'Role: '+r.title+' at '+r.company+' | '+r.period+' | '+(r.location||'')+'\n'+
+    (r.bullets||'').split('\n').filter(b=>b.trim()).map(b=>'- '+b.trim()).join('\n')
+  ).join('\n\n')
+  const projText = (p.projects||[]).map(pr =>
+    'Name: '+pr.name+' | Stack: '+pr.stack+' | Link: '+pr.link+'\n'+
+    (pr.bullets||'').split('\n').filter(b=>b.trim()).map(b=>'- '+b.trim()).join('\n')
+  ).join('\n\n')
+  return 'You are an expert PM resume writer. Build a tailored resume for this candidate.\n\n'+
+    'CANDIDATE PROFILE:\n'+
+    'Name: '+p.name+'\n'+
+    'Email: '+p.email+' | Phone: '+p.phone+' | LinkedIn: '+p.linkedin+' | GitHub: '+p.github+' | Location: '+p.location+'\n\n'+
+    'EXPERIENCE:\n'+expText+'\n\n'+
+    'PROJECTS:\n'+projText+'\n\n'+
+    'EDUCATION:\n'+p.education.degree+' | '+p.education.institution+' | '+p.education.year+'\n'+
+    'Coursework: '+p.education.coursework+'\n\n'+
+    'SKILLS:\n'+
+    'Payments: '+p.skills.payments+'\n'+
+    'Technical: '+p.skills.tech+'\n'+
+    'Product: '+p.skills.product+'\n\n'+
+    'TARGET COMPANY: '+company+'\n'+
+    'TARGET ROLE: '+role+'\n'+
+    'JOB DESCRIPTION:\n'+jd.slice(0,3000)+'\n\n'+
+    'OUTPUT INSTRUCTIONS:\n'+
+    'Return in this exact structure, nothing else, no preamble:\n\n'+
+    '==HEADER==\n'+
+    p.name+'\n'+
+    p.email+' | '+p.phone+' | '+p.linkedin+' | '+p.github+' | '+p.location+'\n\n'+
+    '==EXPERIENCE==\n'+
+    '[Title] | [Company] | [period] | [location]\n'+
+    '- [most relevant bullet reworded to mirror JD keywords]\n'+
+    '(max 7 bullets per role, drop least relevant, lead with most relevant for this JD)\n\n'+
+    '==PROJECTS==\n'+
+    '[Project Name] | [stack] | [link]\n'+
+    '- [bullet]\n'+
+    '(most relevant project first)\n\n'+
+    '==EDUCATION==\n'+
+    '[Degree] | [Institution] | [Year]\n'+
+    'Coursework: [relevant coursework]\n\n'+
+    '==SKILLS==\n'+
+    'Payments: [existing skills]\n'+
+    'Technical: [existing skills]\n'+
+    'Product: [reworded to echo JD themes]\n\n'+
+    'RULES:\n'+
+    '- Never invent facts\n'+
+    '- No em dashes anywhere\n'+
+    '- If a JD keyword genuinely fits but is not stated, add it wrapped in {NEW:keyword}\n'+
+    '- Keep to one page'
+}
+
+// ── claude API ────────────────────────────────────────────────────────────────
+async function claude(prompt, maxTokens) {
+  if (!S.apiKey) { toast('Add API key in Settings'); showPanel('settings'); throw new Error('No key') }
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': S.apiKey,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({model:MODEL, max_tokens:maxTokens||2000, messages:[{role:'user',content:prompt}]})
+  })
+  if (!r.ok) { const e=await r.json(); throw new Error(e.error?.message||'API error') }
+  const d = await r.json()
+  const text = d.content[0].text
+  const tok  = d.usage.input_tokens + d.usage.output_tokens
+  const cost = d.usage.input_tokens*IN_COST + d.usage.output_tokens*OUT_COST
+  addCost(tok, cost)
+  return { text, tok, cost }
+}
+
+function addCost(tok, cost) {
+  S.costs.sessionTokens += tok;  S.costs.sessionCost   += cost
+  S.costs.totalTokens   += tok;  S.costs.totalCost     += cost
+  updateCostUI(); persist()
+}
+
+function updateCostUI() {
+  const f = n => '$'+n.toFixed(4)
+  document.getElementById('stat-session').textContent = f(S.costs.sessionCost)
+  document.getElementById('stat-total').textContent   = f(S.costs.totalCost)
+  document.getElementById('stat-today').textContent   = S.todayCount
+  document.getElementById('hdr-cost').textContent     = f(S.costs.totalCost)
+  const sc = document.getElementById('set-cost')
+  if (sc) {
+    document.getElementById('set-tokens').textContent = S.costs.totalTokens.toLocaleString()
+    sc.textContent = f(S.costs.totalCost)
+    document.getElementById('set-apps').textContent = S.costs.totalApps
+  }
+}
+
+// ── generate ──────────────────────────────────────────────────────────────────
+async function generate(type) {
+  const jd      = document.getElementById('jd-input').value.trim()
+  const company = document.getElementById('company-input').value.trim()
+  const role    = document.getElementById('role-input').value.trim()
+  if (!jd)      { toast('Paste job description first'); return }
+  if (!company) { toast('Enter company name'); return }
+  const btn = document.getElementById('gbtn-'+type)
+  btn.classList.add('loading'); btn.disabled = true
+  try {
+    if (type === 'resume') {
+      const { text } = await claude(buildResumePrompt(jd, company, role), 2000)
+      rawResumeText = text
+      S.cur.resume  = text
+      renderResume(text)
+      document.getElementById('result-resume').classList.add('visible')
+      btn.classList.add('done')
+      toast('Resume ready')
+    }
+    if (type === 'email') {
+      const p = S.profile
+      const prompt =
+        'Write a concise cold email for a job application. No em dashes anywhere.\n\n'+
+        'CANDIDATE:\nName: '+p.name+'\nEmail: '+p.email+'\n'+
+        'Background: PM at ICICI Bank 2 years, UPI and RuPay CC infrastructure. IIT Delhi 2024.\n'+
+        'Built: JobBlitz (AI job discovery agent, '+p.github+'), Recipe Reel (Swiggy Builders 2026)\n'+
+        'LinkedIn: '+p.linkedin+'\n\n'+
+        'TARGET COMPANY: '+company+'\nTARGET ROLE: '+(role||'Product Manager')+'\n'+
+        'JOB DESCRIPTION:\n'+jd.slice(0,2000)+'\n\n'+
+        'Rules:\n- Subject line then email body\n- Under 130 words for body\n'+
+        '- Confident, not desperate\n- No bullet points, no em dashes\n'+
+        '- Mention JobBlitz only if role involves AI, agents, or building products\n'+
+        '- Format exactly as:\nSUBJECT: [subject]\n\n[email body]'
+      const { text } = await claude(prompt, 600)
+      S.cur.email = text
+      document.getElementById('out-email').textContent = text
+      document.getElementById('result-email').classList.add('visible')
+      btn.classList.add('done')
+      toast('Email ready')
+    }
+    if (type === 'dm') {
+      const p = S.profile
+      const prompt =
+        'Write a LinkedIn DM for a job application. No em dashes anywhere.\n\n'+
+        'CANDIDATE: '+p.name+', PM at ICICI Bank (UPI, RuPay CC), IIT Delhi 2024. Also built JobBlitz.\n'+
+        'TARGET COMPANY: '+company+'\nTARGET ROLE: '+(role||'Product Manager')+'\n'+
+        'JOB DESCRIPTION: '+jd.slice(0,1000)+'\n\n'+
+        'Rules:\n- Under 55 words\n- Casual and direct, not formal\n- No em dashes\n'+
+        '- End with a simple question or call to action\n- Output ONLY the DM text'
+      const { text } = await claude(prompt, 300)
+      S.cur.dm = text
+      document.getElementById('out-dm').textContent = text
+      document.getElementById('result-dm').classList.add('visible')
+      btn.classList.add('done')
+      toast('DM ready')
+    }
+  } catch(err) {
+    toast('Error: '+err.message)
+  } finally {
+    btn.classList.remove('loading'); btn.disabled = false
+  }
+}
+
+// ── render resume ─────────────────────────────────────────────────────────────
+function renderResume(text) {
+  const el   = document.getElementById('out-resume')
+  const note = document.getElementById('kw-note')
+  note.style.display = /{NEW:[^}]+}/.test(text) ? 'block' : 'none'
+  el.innerHTML = esc(text)
+    .replace(/\{NEW:([^}]+)\}/g, '<span class="new-kw" onclick="acceptKw(this)">$1</span>')
+    .replace(/==(HEADER|EXPERIENCE|PROJECTS|EDUCATION|SKILLS)==/g,
+      '<strong style="color:var(--acc);font-size:10px;letter-spacing:.1em;font-family:var(--mono);display:block;margin-top:8px">$1</strong>')
+}
+
+function acceptKw(el) {
+  const kw = el.textContent
+  rawResumeText = rawResumeText.replace(new RegExp('\\{NEW:'+kw.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\}','g'), kw)
+  el.outerHTML = esc(kw)
+  toast('Keyword kept')
+}
+
+function copyResume() {
+  copyText(document.getElementById('out-resume').innerText)
+}
+
+// ── PDF export (uses blob URL + iframe to avoid script tag issues) ─────────────
+function exportPDF() {
+  if (!rawResumeText || !rawResumeText.includes('==HEADER==')) {
+    toast('Generate resume first'); return
+  }
+  const tpl  = document.getElementById('tpl-select')?.value || 'modern'
+  const html = buildPDFHTML(rawResumeText, tpl)
+  const blob = new Blob([html], {type:'text/html'})
+  const url  = URL.createObjectURL(blob)
+  const win  = window.open(url, '_blank')
+  if (!win) { toast('Allow popups to export PDF'); return }
+  setTimeout(() => URL.revokeObjectURL(url), 10000)
+}
+
+function buildPDFHTML(text, tpl) {
+  text = text.replace(/\{NEW:([^}]+)\}/g, '$1')
+
+  const themes = {
+    modern: {
+      fonts: 'https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap',
+      body:  "font-family:'Outfit',sans-serif;font-size:10.5pt;color:#111;padding:0.65in 0.7in;line-height:1.4",
+      name:  "font-size:22pt;font-weight:700;color:#111;letter-spacing:-.5px;margin-bottom:4px",
+      contact: "font-family:'DM Mono',monospace;font-size:8.5pt;color:#555;margin-bottom:14px",
+      section: "font-family:'DM Mono',monospace;font-size:8pt;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#FF5C00;border-bottom:1.5px solid #FF5C00;padding-bottom:3px;margin-top:14px;margin-bottom:8px;display:block",
+      roleTitle: "font-weight:600;font-size:10.5pt;color:#111"
+    },
+    minimal: {
+      fonts: 'https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=DM+Mono:wght@400&display=swap',
+      body:  "font-family:'Outfit',sans-serif;font-size:10.5pt;color:#000;padding:0.65in 0.7in;line-height:1.4",
+      name:  "font-size:20pt;font-weight:700;color:#000;letter-spacing:-1px;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:6px",
+      contact: "font-family:'DM Mono',monospace;font-size:8.5pt;color:#555;margin-bottom:14px;margin-top:4px",
+      section: "font-size:9pt;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#000;border-bottom:1px solid #ccc;padding-bottom:3px;margin-top:14px;margin-bottom:8px;display:block",
+      roleTitle: "font-weight:600;font-size:10.5pt;color:#000"
+    },
+    classic: {
+      fonts: 'https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap',
+      body:  "font-family:Georgia,serif;font-size:10.5pt;color:#1a1a2e;padding:0.65in 0.7in;line-height:1.45",
+      name:  "font-size:21pt;font-weight:700;color:#1a1a2e;letter-spacing:-.3px;margin-bottom:4px",
+      contact: "font-family:'Courier New',monospace;font-size:8.5pt;color:#555;margin-bottom:14px",
+      section: "font-size:8.5pt;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#1D4ED8;border-bottom:1.5px solid #1D4ED8;padding-bottom:3px;margin-top:14px;margin-bottom:8px;display:block",
+      roleTitle: "font-weight:600;font-size:10.5pt;color:#1a1a2e"
+    }
+  }
+  const th = themes[tpl] || themes.modern
+
+  // parse sections
+  const sections = {}
+  const parts = text.split(/==(HEADER|EXPERIENCE|PROJECTS|EDUCATION|SKILLS)==/)
+  for (let i=1; i<parts.length; i+=2) sections[parts[i]] = (parts[i+1]||'').trim()
+
+  let body = ''
+
+  if (sections.HEADER) {
+    const lines = sections.HEADER.split('\n').filter(l=>l.trim())
+    body += '<div style="'+th.name+'">'+esc2(lines[0]||'')+'</div>'
+    body += '<div style="'+th.contact+'">'+esc2(lines.slice(1).join(' | '))+'</div>'
+  }
+
+  if (sections.EXPERIENCE) {
+    body += '<span style="'+th.section+'">Experience</span>'
+    body += parseRoleSection(sections.EXPERIENCE, th.roleTitle)
+  }
+
+  if (sections.PROJECTS) {
+    body += '<span style="'+th.section+'">Projects</span>'
+    const lines = sections.PROJECTS.split('\n')
+    let ul = false
+    lines.forEach(line => {
+      const t = line.trim()
+      if (!t) return
+      if (t.startsWith('-')) {
+        if (!ul) { body += '<ul style="padding-left:14px;margin-bottom:6px">'; ul=true }
+        body += '<li style="margin-bottom:2px;font-size:10pt;line-height:1.45">'+esc2(t.slice(1).trim())+'</li>'
+      } else if (t.includes('|')) {
+        if (ul) { body += '</ul>'; ul=false }
+        const pts = t.split('|').map(s=>s.trim())
+        body += '<div style="'+th.roleTitle+';margin-bottom:2px">'+esc2(pts[0])+'</div>'
+        if (pts[1]||pts[2]) body += '<div style="font-family:\'DM Mono\',monospace;font-size:8pt;color:#777;margin-bottom:3px">'+esc2([pts[1],pts[2]].filter(Boolean).join(' · '))+'</div>'
+      }
+    })
+    if (ul) body += '</ul>'
+  }
+
+  if (sections.EDUCATION) {
+    body += '<span style="'+th.section+'">Education</span>'
+    const lines = sections.EDUCATION.split('\n').filter(l=>l.trim())
+    if (lines[0]) {
+      const pts = lines[0].split('|').map(s=>s.trim())
+      body += '<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px">'
+      body += '<span style="'+th.roleTitle+'">'+esc2(pts[0])+'</span>'
+      body += '<span style="font-family:\'DM Mono\',monospace;font-size:8pt;color:#777">'+esc2(pts.slice(1).join(' · '))+'</span></div>'
+    }
+    if (lines[1]) body += '<div style="font-size:9.5pt;color:#555;margin-top:3px">'+esc2(lines[1])+'</div>'
+  }
+
+  if (sections.SKILLS) {
+    body += '<span style="'+th.section+'">Skills</span>'
+    sections.SKILLS.split('\n').filter(l=>l.trim()).forEach(line => {
+      const c = line.indexOf(':')
+      if (c > -1) body += '<div style="margin-bottom:4px;font-size:10pt"><span style="font-weight:600">'+esc2(line.slice(0,c))+':</span> '+esc2(line.slice(c+1).trim())+'</div>'
+    })
+  }
+
+  return '<!DOCTYPE html><html><head><meta charset="UTF-8">' +
+    '<link href="'+th.fonts+'" rel="stylesheet">' +
+    '<style>*{margin:0;padding:0;box-sizing:border-box}body{'+th.body+'}' +
+    'ul{padding-left:14px;margin-bottom:6px}li{margin-bottom:2px;font-size:10pt;line-height:1.45}' +
+    '@media print{body{padding:.5in}@page{margin:.5in;size:letter portrait}}' +
+    '</style></head><body>'+body+
+    '<scr'+'ipt>window.onload=function(){setTimeout(function(){window.print()},600)}<'+ '/script>' +
+    '</body></html>'
+}
+
+function parseRoleSection(text, roleTitleCss) {
+  let html = '', ul = false
+  text.split('\n').forEach(line => {
+    const t = line.trim()
+    if (!t) return
+    if (t.startsWith('-')) {
+      if (!ul) { html += '<ul style="padding-left:14px;margin-bottom:6px">'; ul=true }
+      html += '<li style="margin-bottom:2px;font-size:10pt;line-height:1.45">'+esc2(t.slice(1).trim())+'</li>'
+    } else if (t.includes('|')) {
+      if (ul) { html += '</ul>'; ul=false }
+      const pts = t.split('|').map(s=>s.trim())
+      html += '<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px;margin-bottom:4px">'
+      html += '<span style="'+roleTitleCss+'">'+esc2(pts[0])+'</span>'
+      html += '<span style="font-family:\'DM Mono\',monospace;font-size:8pt;color:#777">'+esc2(pts.slice(1).join(' · '))+'</span></div>'
+    }
+  })
+  if (ul) html += '</ul>'
+  return html
+}
+
+// ── Q&A ───────────────────────────────────────────────────────────────────────
+function renderApplyQuestions() {
+  const el = document.getElementById('apply-questions')
+  if (!el) return
+  el.innerHTML = S.questions.map(q => {
+    const tailored = S.cur.answers[q.id]
+    const answer   = tailored ? tailored.a : q.a
+    const safe     = esc(answer)
+    return '<div style="margin-bottom:8px">'+
+      '<div class="expand-header" id="exh-'+q.id+'" onclick="toggleExpand('+q.id+')">'+
+      '<span class="expand-title">'+esc(q.q)+'</span>'+
+      '<span class="expand-arrow">▼</span></div>'+
+      '<div class="expand-body" id="exb-'+q.id+'">'+
+      '<div class="expand-answer" id="aans-'+q.id+'">'+safe+'</div>'+
+      '<div class="expand-actions">'+
+      '<button class="copy-btn" onclick="copyEl(\'aans-'+q.id+'\')">Copy</button>'+
+      '<button class="copy-btn" id="abtn-'+q.id+'" onclick="generateAnswer('+q.id+')">Tailor to JD</button>'+
+      '</div></div></div>'
+  }).join('')
+}
+
+function toggleExpand(id) {
+  const h=document.getElementById('exh-'+id), b=document.getElementById('exb-'+id)
+  const open=b.classList.contains('open')
+  h.classList.toggle('open',!open); b.classList.toggle('open',!open)
+}
+
+function copyEl(id) {
+  copyText(document.getElementById(id).textContent)
+}
+
+async function generateAnswer(qId) {
+  const jd      = document.getElementById('jd-input').value.trim()
+  const company = document.getElementById('company-input').value.trim()
+  const role    = document.getElementById('role-input').value.trim()
+  if (!jd) { toast('Paste JD first'); return }
+  const q   = S.questions.find(x=>x.id===qId); if (!q) return
+  const btn = document.getElementById('abtn-'+qId)
+  if (btn) { btn.textContent='...'; btn.disabled=true }
+  try {
+    const prompt =
+      'Tailor this answer for a specific job application. No em dashes.\n\n'+
+      'CANDIDATE: '+S.profile.name+', PM at ICICI Bank (UPI, RuPay CC, NPCI), IIT Delhi 2024, built JobBlitz and Recipe Reel.\n'+
+      'COMPANY: '+(company||'the target company')+'\nROLE: '+(role||'Product Manager')+'\n'+
+      'JD: '+jd.slice(0,1200)+'\n\nQUESTION: '+q.q+'\nDEFAULT ANSWER: '+q.a+'\n\n'+
+      'Rules: Replace [Company] with actual name. Reference JD specifics. Keep same facts. No em dashes. Output ONLY the tailored answer.'
+    const { text } = await claude(prompt, 500)
+    S.cur.answers[qId] = {q:q.q, a:text}
+    const el = document.getElementById('aans-'+qId)
+    if (el) el.textContent = text
+    toast('Answer tailored')
+  } catch(err) { toast('Error: '+err.message) }
+  finally { if (btn) { btn.textContent='Tailor to JD'; btn.disabled=false } }
+}
+
+function renderDefaultQuestions() {
+  const el = document.getElementById('questions-list'); if (!el) return
+  el.innerHTML = S.questions.map(q =>
+    '<div class="card" style="margin-bottom:10px" id="qcard-'+q.id+'">'+
+    '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px">'+
+    '<div style="font-family:var(--display);font-size:12px;font-weight:700;color:var(--text);flex:1;line-height:1.4">'+esc(q.q)+'</div>'+
+    '<div style="display:flex;gap:5px;flex-shrink:0">'+
+    '<button class="copy-btn" id="editbtn-'+q.id+'" onclick="editQ('+q.id+')">Edit</button>'+
+    '<button class="copy-btn" style="color:var(--red)" onclick="deleteQ('+q.id+')">Delete</button>'+
+    '</div></div>'+
+    '<div style="font-size:12px;color:var(--muted);line-height:1.7;white-space:pre-wrap" id="qtext-'+q.id+'">'+esc(q.a)+'</div>'+
+    '</div>'
+  ).join('')
+}
+
+function editQ(id) {
+  const q=S.questions.find(x=>x.id===id); if (!q) return
+  const btn=document.getElementById('editbtn-'+id), el=document.getElementById('qtext-'+id)
+  if (btn.textContent==='Edit') {
+    el.innerHTML='<textarea rows="6" style="width:100%;margin-top:4px">'+esc(q.a)+'</textarea>'
+    btn.textContent='Save'; btn.classList.add('copied')
+  } else {
+    q.a=el.querySelector('textarea').value
+    persist(); renderDefaultQuestions(); renderApplyQuestions(); toast('Saved')
+  }
+}
+function deleteQ(id) { S.questions=S.questions.filter(x=>x.id!==id); persist(); renderDefaultQuestions(); renderApplyQuestions(); toast('Deleted') }
+function addDefaultQ() { const id=Date.now(); S.questions.push({id,q:'New question',a:'Your answer here'}); persist(); renderDefaultQuestions(); setTimeout(()=>editQ(id),100) }
+function addCustomQ() {
+  const qt=prompt('Enter your question:'); if (!qt) return
+  const id=Date.now()
+  S.questions.push({id,q:qt,a:'Click "Tailor to JD" to generate an answer.'})
+  S.cur.answers[id]={q:qt,a:''}
+  renderApplyQuestions(); toast('Question added')
+}
+
+// ── profile ───────────────────────────────────────────────────────────────────
+function renderProfile() {
+  const p=S.profile
+  document.getElementById('pr-name').value      = p.name||''
+  document.getElementById('pr-email').value     = p.email||''
+  document.getElementById('pr-phone').value     = p.phone||''
+  document.getElementById('pr-linkedin').value  = p.linkedin||''
+  document.getElementById('pr-github').value    = p.github||''
+  document.getElementById('pr-location').value  = p.location||''
+  document.getElementById('pr-degree').value    = p.education?.degree||''
+  document.getElementById('pr-inst').value      = p.education?.institution||''
+  document.getElementById('pr-year').value      = p.education?.year||''
+  document.getElementById('pr-coursework').value= p.education?.coursework||''
+  document.getElementById('pr-skills-payments').value = p.skills?.payments||''
+  document.getElementById('pr-skills-tech').value     = p.skills?.tech||''
+  document.getElementById('pr-skills-product').value  = p.skills?.product||''
+  renderExpList(); renderProjList()
+}
+
+function renderExpList() {
+  const el=document.getElementById('exp-list'); if (!el) return
+  el.innerHTML=(S.profile.experience||[]).map((r,i)=>
+    '<div class="repeat-item" id="exp-'+i+'">'+
+    '<button class="repeat-remove" onclick="removeExp('+i+')">×</button>'+
+    '<div class="field"><label class="field-label">Title</label><input type="text" value="'+esc(r.title||'')+'" onchange="S.profile.experience['+i+'].title=this.value"></div>'+
+    '<div style="display:flex;gap:8px">'+
+    '<div class="field" style="flex:1"><label class="field-label">Company</label><input type="text" value="'+esc(r.company||'')+'" onchange="S.profile.experience['+i+'].company=this.value"></div>'+
+    '<div class="field" style="flex:1"><label class="field-label">Period</label><input type="text" value="'+esc(r.period||'')+'" onchange="S.profile.experience['+i+'].period=this.value"></div>'+
+    '</div>'+
+    '<div class="field" style="margin-bottom:0"><label class="field-label">Bullets (one per line)</label>'+
+    '<textarea rows="5" onchange="S.profile.experience['+i+'].bullets=this.value">'+esc(r.bullets||'')+'</textarea></div>'+
+    '</div>'
+  ).join('')
+}
+
+function renderProjList() {
+  const el=document.getElementById('proj-list'); if (!el) return
+  el.innerHTML=(S.profile.projects||[]).map((r,i)=>
+    '<div class="repeat-item" id="proj-'+i+'">'+
+    '<button class="repeat-remove" onclick="removeProj('+i+')">×</button>'+
+    '<div class="field"><label class="field-label">Project Name</label><input type="text" value="'+esc(r.name||'')+'" onchange="S.profile.projects['+i+'].name=this.value"></div>'+
+    '<div style="display:flex;gap:8px">'+
+    '<div class="field" style="flex:1"><label class="field-label">Stack</label><input type="text" value="'+esc(r.stack||'')+'" onchange="S.profile.projects['+i+'].stack=this.value"></div>'+
+    '<div class="field" style="flex:1"><label class="field-label">Link</label><input type="text" value="'+esc(r.link||'')+'" onchange="S.profile.projects['+i+'].link=this.value"></div>'+
+    '</div>'+
+    '<div class="field" style="margin-bottom:0"><label class="field-label">Bullets (one per line)</label>'+
+    '<textarea rows="4" onchange="S.profile.projects['+i+'].bullets=this.value">'+esc(r.bullets||'')+'</textarea></div>'+
+    '</div>'
+  ).join('')
+}
+
+function removeExp(i)  { S.profile.experience.splice(i,1); renderExpList() }
+function removeProj(i) { S.profile.projects.splice(i,1);   renderProjList() }
+function addExp()  { S.profile.experience.push({title:'',company:'',period:'',location:'',bullets:''}); renderExpList() }
+function addProj() { S.profile.projects.push({name:'',stack:'',link:'',bullets:''});                    renderProjList() }
+
+function saveProfile() {
+  const p=S.profile
+  p.name=document.getElementById('pr-name').value
+  p.email=document.getElementById('pr-email').value
+  p.phone=document.getElementById('pr-phone').value
+  p.linkedin=document.getElementById('pr-linkedin').value
+  p.github=document.getElementById('pr-github').value
+  p.location=document.getElementById('pr-location').value
+  if (!p.education) p.education={}
+  p.education.degree=document.getElementById('pr-degree').value
+  p.education.institution=document.getElementById('pr-inst').value
+  p.education.year=document.getElementById('pr-year').value
+  p.education.coursework=document.getElementById('pr-coursework').value
+  if (!p.skills) p.skills={}
+  p.skills.payments=document.getElementById('pr-skills-payments').value
+  p.skills.tech=document.getElementById('pr-skills-tech').value
+  p.skills.product=document.getElementById('pr-skills-product').value
+  persist(); toast('Profile saved')
+}
+
+// ── history ───────────────────────────────────────────────────────────────────
+function saveToHistory() {
+  const company=document.getElementById('company-input').value.trim()
+  const role=document.getElementById('role-input').value.trim()
+  const jd=document.getElementById('jd-input').value.trim()
+  const link=document.getElementById('link-input').value.trim()
+  if (!company||!jd) { toast('Need company name and JD'); return }
+  S.history.unshift({
+    id:Date.now(), company, role, jd, link,
+    date:new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}),
+    applied:false,
+    resume:rawResumeText||'',
+    email:S.cur.email, dm:S.cur.dm, answers:{...S.cur.answers}
+  })
+  S.costs.totalApps++; S.todayCount++; S.today=new Date().toDateString()
+  updateCostUI(); persist(); toast('Saved to history')
+}
+
+function renderHistory() {
+  const el=document.getElementById('history-list'); if (!el) return
+  if (!S.history.length) {
+    el.innerHTML='<div class="empty"><div class="empty-icon">📭</div><div class="empty-title">No applications yet</div><div class="empty-sub">Save from Apply tab to see history here</div></div>'
+    return
+  }
+  el.innerHTML=S.history.map(h=>
+    '<div class="hist-item" onclick="loadHistory('+h.id+')">'+
+    '<div style="display:flex;align-items:flex-start;justify-content:space-between">'+
+    '<div><div class="hist-company">'+esc(h.company)+'</div><div class="hist-role">'+esc(h.role||'Product Manager')+'</div></div>'+
+    (h.applied?'<span class="badge-applied">Applied</span>':'')+
+    '</div>'+
+    '<div class="hist-meta"><span>'+h.date+'</span>'+
+    (h.link?'<span><a href="'+esc(h.link)+'" target="_blank" style="color:var(--blue);text-decoration:none" onclick="event.stopPropagation()">View JD</a></span>':'')+
+    (h.resume?'<span style="color:var(--green)">Resume</span>':'')+
+    (h.email?'<span style="color:var(--blue)">Email</span>':'')+
+    (!h.applied?'<button class="mark-btn" onclick="event.stopPropagation();markApplied('+h.id+')">Mark applied</button>':'')+
+    '</div></div>'
+  ).join('')
+}
+
+function markApplied(id) {
+  const h=S.history.find(x=>x.id===id); if (!h) return
+  h.applied=true; persist(); renderHistory(); toast('Marked as applied')
+}
+
+function loadHistory(id) {
+  const h=S.history.find(x=>x.id===id); if (!h) return
+  document.getElementById('jd-input').value     =h.jd
+  document.getElementById('company-input').value=h.company
+  document.getElementById('role-input').value   =h.role||''
+  document.getElementById('link-input').value   =h.link||''
+  S.cur={resume:h.resume||'',email:h.email||'',dm:h.dm||'',answers:h.answers||{}}
+  if (h.resume) {
+    rawResumeText=h.resume
+    renderResume(h.resume)
+    document.getElementById('result-resume').classList.add('visible')
+    document.getElementById('gbtn-resume').classList.add('done')
+  }
+  if (h.email) {
+    document.getElementById('out-email').textContent=h.email
+    document.getElementById('result-email').classList.add('visible')
+    document.getElementById('gbtn-email').classList.add('done')
+  }
+  if (h.dm) {
+    document.getElementById('out-dm').textContent=h.dm
+    document.getElementById('result-dm').classList.add('visible')
+    document.getElementById('gbtn-dm').classList.add('done')
+  }
+  renderApplyQuestions(); showPanel('apply'); toast('Loaded: '+h.company)
+}
+
+function exportHistory() {
+  const blob=new Blob([JSON.stringify(S.history,null,2)],{type:'application/json'})
+  const url=URL.createObjectURL(blob), a=document.createElement('a')
+  a.href=url; a.download='jobblitz_history_'+new Date().toISOString().slice(0,10)+'.json'
+  a.click(); URL.revokeObjectURL(url); toast('Exported')
+}
+
+function importHistory() {
+  try {
+    const data=JSON.parse(document.getElementById('import-json').value.trim())
+    if (!Array.isArray(data)) { toast('Invalid format'); return }
+    S.history=[...data,...S.history]; persist()
+    document.getElementById('import-json').value=''
+    toast('Imported '+data.length+' applications')
+  } catch(e) { toast('Invalid JSON') }
+}
+
+// ── settings ──────────────────────────────────────────────────────────────────
+function renderSettings() {
+  document.getElementById('api-key-input').value=S.apiKey
+  const ok=!!S.apiKey
+  ;['dot-settings','dot-header'].forEach(id=>document.getElementById(id).className='status-dot'+(ok?' ok':''))
+  document.getElementById('api-status').textContent=ok?'Connected':'Not set'
+  const sc=document.getElementById('set-cost')
+  if (sc) {
+    document.getElementById('set-tokens').textContent=S.costs.totalTokens.toLocaleString()
+    sc.textContent='$'+S.costs.totalCost.toFixed(4)
+    document.getElementById('set-apps').textContent=S.costs.totalApps
+  }
+}
+function saveApiKey() { S.apiKey=document.getElementById('api-key-input').value.trim(); persist(); renderSettings(); toast(S.apiKey?'API key saved':'Key cleared') }
+function resetCosts() { S.costs={sessionTokens:0,sessionCost:0,totalTokens:0,totalCost:0,totalApps:0}; persist(); updateCostUI(); renderSettings(); toast('Reset') }
+
+// ── reset apply ───────────────────────────────────────────────────────────────
+function resetApply() {
+  document.getElementById('jd-input').value=''
+  document.getElementById('company-input').value=''
+  document.getElementById('role-input').value=''
+  document.getElementById('link-input').value=''
+  S.cur={resume:'',email:'',dm:'',answers:{}}
+  rawResumeText=''
+  S.costs.sessionTokens=0; S.costs.sessionCost=0
+  ;['resume','email','dm'].forEach(t=>{
+    document.getElementById('result-'+t).classList.remove('visible')
+    const btn=document.getElementById('gbtn-'+t)
+    btn.classList.remove('done','loading'); btn.disabled=false
+  })
+  renderApplyQuestions(); updateCostUI()
+}
+
+// ── utils ─────────────────────────────────────────────────────────────────────
+function copyOut(type) { copyText(document.getElementById('out-'+type).textContent) }
+function copyText(text) {
+  if (!text) { toast('Nothing to copy'); return }
+  navigator.clipboard.writeText(text).then(()=>toast('Copied')).catch(()=>{
+    const ta=document.createElement('textarea'); ta.value=text
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy')
+    document.body.removeChild(ta); toast('Copied')
+  })
+}
+function esc(s)  { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }
+function esc2(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;') }
+function toast(msg) {
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show')
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2200)
+}
+
+// ── boot ──────────────────────────────────────────────────────────────────────
+hydrate()
+updateCostUI()
+renderApplyQuestions()
+document.getElementById('dot-header').className='status-dot'+(S.apiKey?' ok':'')
+</script>
+</body>
+</html>
