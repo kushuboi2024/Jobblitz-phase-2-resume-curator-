@@ -80,6 +80,16 @@ textarea::placeholder,input::placeholder{color:var(--ghost)}
 .dl-btn{display:flex;align-items:center;gap:4px;padding:6px 12px;border-radius:7px;border:1px solid var(--acc-dim);background:var(--acc-dim);color:var(--acc);font-size:10px;font-family:var(--mono);cursor:pointer;transition:all .15s}
 .dl-btn:hover{background:var(--acc);color:white}
 .tpl-select{background:var(--s2);border:1px solid var(--b1);color:var(--muted);padding:5px 8px;border-radius:7px;font-size:10px;font-family:var(--mono);outline:none;cursor:pointer}
+.input-toggle{flex:1;padding:8px 10px;border-radius:9px;border:1px solid var(--b1);background:var(--s2);color:var(--ghost);font-size:11px;font-family:var(--display);font-weight:600;cursor:pointer;transition:all .15s;-webkit-tap-highlight-color:transparent}
+.input-toggle.active{background:var(--acc-dim);border-color:var(--acc);color:var(--acc)}
+.customize-wrap{margin-bottom:12px;border:1px solid var(--b1);border-radius:10px;overflow:hidden}
+.customize-toggle{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:var(--s2);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.customize-toggle:hover{background:var(--s3)}
+.customize-body{padding:12px;background:var(--s1);border-top:1px solid var(--b1)}
+.toggle-group{display:flex;gap:6px;flex-wrap:wrap}
+.tgl-btn{padding:5px 12px;border-radius:7px;border:1px solid var(--b2);background:transparent;color:var(--ghost);font-size:11px;font-family:var(--display);font-weight:600;cursor:pointer;transition:all .15s;-webkit-tap-highlight-color:transparent}
+.tgl-btn.active{background:var(--acc);border-color:var(--acc);color:white}
+.tgl-btn:hover:not(.active){background:var(--s2);color:var(--muted)}
 .inline-result{display:none;margin-top:8px;margin-bottom:4px}
 .inline-result.visible{display:block}
 .expand-header{display:flex;align-items:center;justify-content:space-between;padding:11px 12px;background:var(--s2);border:1px solid var(--b1);border-radius:10px;cursor:pointer;margin-bottom:2px;transition:border-color .15s}
@@ -133,8 +143,13 @@ textarea::placeholder,input::placeholder{color:var(--ghost)}
 
 <!-- APPLY -->
 <div class="panel active" id="panel-apply">
+  <!-- Input type toggle -->
+  <div style="display:flex;gap:8px;margin-bottom:10px">
+    <button class="input-toggle active" id="toggle-jd" onclick="setInputType('jd')">📋 Job Description</button>
+    <button class="input-toggle" id="toggle-post" onclick="setInputType('post')">📢 LinkedIn Post</button>
+  </div>
   <div class="field">
-    <label class="field-label">Job Description</label>
+    <label class="field-label" id="jd-label">Job Description</label>
     <textarea id="jd-input" rows="5" placeholder="Paste the full job description here..."></textarea>
   </div>
   <div style="display:flex;gap:8px;margin-bottom:12px">
@@ -142,6 +157,44 @@ textarea::placeholder,input::placeholder{color:var(--ghost)}
     <div class="field" style="flex:1;margin-bottom:0"><input type="text" id="role-input" placeholder="Role title"></div>
   </div>
   <div class="field"><input type="text" id="link-input" placeholder="Job link (optional)"></div>
+
+  <!-- Customize section -->
+  <div class="customize-wrap" id="customize-wrap">
+    <div class="customize-toggle" onclick="toggleCustomize()">
+      <span style="font-family:var(--mono);font-size:10px;color:var(--ghost);letter-spacing:.06em">CUSTOMIZE</span>
+      <span id="customize-arrow" style="font-size:10px;color:var(--ghost);transition:transform .2s">▼</span>
+    </div>
+    <div class="customize-body hidden" id="customize-body">
+      <div style="margin-bottom:10px">
+        <div class="field-label" style="margin-bottom:6px">Role Type <span style="color:var(--ghost);font-weight:400;font-size:10px">(auto-detected, tap to override)</span></div>
+        <div class="toggle-group" id="role-type-group">
+          <button class="tgl-btn active" data-val="pm" onclick="setRoleType('pm')">PM</button>
+          <button class="tgl-btn" data-val="ai" onclick="setRoleType('ai')">AI Builder</button>
+          <button class="tgl-btn" data-val="fo" onclick="setRoleType('fo')">Founder's Office</button>
+          <button class="tgl-btn" data-val="pe" onclick="setRoleType('pe')">Prompt Eng</button>
+          <button class="tgl-btn" data-val="other" onclick="setRoleType('other')">Other</button>
+        </div>
+      </div>
+      <div style="margin-bottom:10px">
+        <div class="field-label" style="margin-bottom:6px">Lead With</div>
+        <div class="toggle-group" id="lead-with-group">
+          <button class="tgl-btn active" data-val="payments" onclick="setLeadWith('payments')">Payments</button>
+          <button class="tgl-btn" data-val="jobblitz" onclick="setLeadWith('jobblitz')">JobBlitz</button>
+          <button class="tgl-btn" data-val="recipe" onclick="setLeadWith('recipe')">Recipe Reel</button>
+          <button class="tgl-btn" data-val="builder" onclick="setLeadWith('builder')">Builder Story</button>
+        </div>
+      </div>
+      <div>
+        <div class="field-label" style="margin-bottom:6px">Tone <span style="color:var(--ghost);font-weight:400;font-size:10px">(auto-detected)</span></div>
+        <div class="toggle-group" id="tone-group">
+          <button class="tgl-btn active" data-val="formal" onclick="setTone('formal')">Formal</button>
+          <button class="tgl-btn" data-val="casual" onclick="setTone('casual')">Casual</button>
+          <button class="tgl-btn" data-val="sharp" onclick="setTone('sharp')">Sharp/Direct</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="stat-row">
     <div class="stat"><div class="stat-val" id="stat-session">$0.0000</div><div class="stat-lbl">session</div></div>
     <div class="stat"><div class="stat-val" id="stat-total">$0.0000</div><div class="stat-lbl">total</div></div>
@@ -162,6 +215,7 @@ textarea::placeholder,input::placeholder{color:var(--ghost)}
       <div class="output-actions">
         <button class="copy-btn" onclick="copyResume()">Copy</button>
         <select class="tpl-select" id="tpl-select">
+          <option value="professional" selected>Professional (Default)</option>
           <option value="modern">Modern (Orange)</option>
           <option value="minimal">Minimal (Black)</option>
           <option value="classic">Classic (Navy)</option>
@@ -308,6 +362,10 @@ const IN_COST  = 0.80 / 1e6
 const OUT_COST = 4.00 / 1e6
 const MODEL    = 'claude-haiku-4-5-20251001'
 let rawResumeText = ''
+let inputType  = 'jd'      // 'jd' or 'post'
+let roleType   = 'pm'      // pm / ai / fo / pe / other
+let leadWith   = 'payments'// payments / jobblitz / recipe / builder
+let tone       = 'formal'  // formal / casual / sharp
 
 // ── default data ──────────────────────────────────────────────────────────────
 const DP = {
@@ -339,15 +397,12 @@ const DQ = [
   {id:6,q:'Why should we hire you?',a:"Three reasons. First, I ship. In 2 years at ICICI Bank I have taken multiple products from NPCI documentation to production. I know what end-to-end ownership looks like at scale. Second, I build. I built JobBlitz, an AI job discovery agent, in one week while job hunting. It scrapes LinkedIn, hits Greenhouse and Lever APIs, uses browser automation, and scores every role automatically. I do not just think about products, I make them. Third, I move fast. The combination of payments domain depth, technical fluency, and a builder mindset means I can go from problem to shipped product faster than most PMs."}
 ]
 
-// ── state ─────────────────────────────────────────────────────────────────────
 let S = {
   apiKey: '',
   profile: JSON.parse(JSON.stringify(DP)),
   questions: JSON.parse(JSON.stringify(DQ)),
   costs: {sessionTokens:0, sessionCost:0, totalTokens:0, totalCost:0, totalApps:0},
-  history: [],
-  today: new Date().toDateString(),
-  todayCount: 0,
+  history: [], today: new Date().toDateString(), todayCount: 0,
   cur: {resume:'', email:'', dm:'', answers:{}}
 }
 
@@ -355,10 +410,9 @@ let S = {
 function persist() {
   try {
     localStorage.setItem('jba3', JSON.stringify({
-      apiKey: S.apiKey, profile: S.profile, questions: S.questions,
-      costs: {...S.costs, sessionTokens:0, sessionCost:0},
-      history: S.history.slice(0,100),
-      today: S.today, todayCount: S.todayCount
+      apiKey:S.apiKey, profile:S.profile, questions:S.questions,
+      costs:{...S.costs,sessionTokens:0,sessionCost:0},
+      history:S.history.slice(0,100), today:S.today, todayCount:S.todayCount
     }))
   } catch(e) { toast('Storage full') }
 }
@@ -366,16 +420,16 @@ function persist() {
 function hydrate() {
   try {
     const d = JSON.parse(localStorage.getItem('jba3') || '{}')
-    if (d.apiKey)                       S.apiKey    = d.apiKey
-    if (d.profile)                      S.profile   = {...DP, ...d.profile}
+    if (d.apiKey)                          S.apiKey    = d.apiKey
+    if (d.profile)                         S.profile   = {...DP,...d.profile}
     if (d.questions && d.questions.length) S.questions = d.questions
-    if (d.costs)                        S.costs     = {...S.costs, ...d.costs, sessionTokens:0, sessionCost:0}
-    if (d.history)                      S.history   = d.history
-    if (d.today === new Date().toDateString()) S.todayCount = d.todayCount || 0
+    if (d.costs)                           S.costs     = {...S.costs,...d.costs,sessionTokens:0,sessionCost:0}
+    if (d.history)                         S.history   = d.history
+    if (d.today===new Date().toDateString()) S.todayCount = d.todayCount||0
   } catch(e) {}
 }
 
-// ── navigation ────────────────────────────────────────────────────────────────
+// ── nav ───────────────────────────────────────────────────────────────────────
 function showPanel(p) {
   ;['apply','questions','history','profile','settings'].forEach(id => {
     document.getElementById('panel-'+id).classList.toggle('active', id===p)
@@ -389,8 +443,94 @@ function showPanel(p) {
   if (p==='apply')     renderApplyQuestions()
 }
 
-// ── prompt builder ────────────────────────────────────────────────────────────
-function buildResumePrompt(jd, company, role) {
+// ── input type ────────────────────────────────────────────────────────────────
+function setInputType(type) {
+  inputType = type
+  ;['jd','post'].forEach(t => {
+    document.getElementById('toggle-'+t).classList.toggle('active', t===type)
+  })
+  const label = document.getElementById('jd-label')
+  const input = document.getElementById('jd-input')
+  if (type==='jd') {
+    label.textContent = 'Job Description'
+    input.placeholder = 'Paste the full job description here...'
+  } else {
+    label.textContent = 'LinkedIn Post Text'
+    input.placeholder = 'Paste the LinkedIn post text here (copy from LinkedIn)...'
+  }
+}
+
+// ── customize section ─────────────────────────────────────────────────────────
+function toggleCustomize() {
+  const body  = document.getElementById('customize-body')
+  const arrow = document.getElementById('customize-arrow')
+  const open  = !body.classList.contains('hidden')
+  body.classList.toggle('hidden', open)
+  arrow.style.transform = open ? '' : 'rotate(180deg)'
+}
+
+function setRoleType(val) {
+  roleType = val
+  document.querySelectorAll('#role-type-group .tgl-btn').forEach(b => b.classList.toggle('active', b.dataset.val===val))
+  // auto-set leadWith based on role type
+  const autoLead = {pm:'payments', ai:'jobblitz', fo:'builder', pe:'jobblitz', other:'payments'}
+  setLeadWith(autoLead[val]||'payments')
+  // auto-set tone
+  const autoTone = {pm:'formal', ai:'sharp', fo:'casual', pe:'sharp', other:'formal'}
+  setTone(autoTone[val]||'formal')
+}
+
+function setLeadWith(val) {
+  leadWith = val
+  document.querySelectorAll('#lead-with-group .tgl-btn').forEach(b => b.classList.toggle('active', b.dataset.val===val))
+}
+
+function setTone(val) {
+  tone = val
+  document.querySelectorAll('#tone-group .tgl-btn').forEach(b => b.classList.toggle('active', b.dataset.val===val))
+}
+
+// ── auto-detect role type from input ─────────────────────────────────────────
+function autoDetectRoleType(text, role) {
+  const combined = (text + ' ' + (role||'')).toLowerCase()
+  if (/ai|agent|llm|automation|builder|playwright|browser|scraper|engineer/.test(combined)) { setRoleType('ai'); return }
+  if (/founder|chief of staff|cos|hustle|chaos|generalist|swat|operator/.test(combined))    { setRoleType('fo'); return }
+  if (/prompt|prompting|claude|openai|llm engineer/.test(combined))                          { setRoleType('pe'); return }
+  if (/product manager|apm|pm|growth|roadmap/.test(combined))                               { setRoleType('pm'); return }
+  setRoleType('other')
+}
+
+function autoDetectTone(text) {
+  const t = (text||'').toLowerCase()
+  if (/hustle|chaos|brutal|real|direct|skip|dm me|message me/.test(t))    { setTone('casual'); return }
+  if (/engineering|technical|architect|system|complex|production/.test(t)) { setTone('sharp');  return }
+  setTone('formal')
+}
+
+// ── background builder (role-aware) ──────────────────────────────────────────
+function buildBackground() {
+  const p = S.profile
+  const leads = {
+    payments: `PM at ICICI Bank 2 years, UPI and RuPay CC infrastructure at scale. IIT Delhi 2024. Built JobBlitz (AI job discovery agent) and Recipe Reel (Swiggy Builders 2026).`,
+    jobblitz: `Built JobBlitz in one week while job hunting — AI agent scraping LinkedIn, hitting Greenhouse/Lever APIs, browser automation via Playwright, Claude API scoring. PM at ICICI Bank 2 years, UPI/RuPay CC. IIT Delhi 2024.`,
+    recipe:   `Built Recipe Reel for Swiggy Builders 2026 — share a food reel, AI identifies dish, cart filled in one tap. Also built JobBlitz (AI job discovery agent). PM at ICICI Bank, UPI/RuPay CC. IIT Delhi 2024.`,
+    builder:  `Ships fast. Built JobBlitz (AI job discovery agent) and Recipe Reel (Swiggy Builders 2026) in weeks while working full time. 2 years at ICICI Bank shipping UPI and RuPay CC infrastructure. IIT Delhi 2024.`
+  }
+  return leads[leadWith] || leads.payments
+}
+
+// ── tone instruction ──────────────────────────────────────────────────────────
+function toneInstruction() {
+  const tones = {
+    formal: 'Professional and polished. Confident but respectful.',
+    casual: 'Casual and direct. Match the energy of the post. Skip the corporate speak.',
+    sharp:  'Sharp, technical, no fluff. Every sentence earns its place.'
+  }
+  return tones[tone] || tones.formal
+}
+
+// ── prompt builders ───────────────────────────────────────────────────────────
+function buildResumePrompt(inputText, company, role) {
   const p = S.profile
   const expText = (p.experience||[]).map(r =>
     'Role: '+r.title+' at '+r.company+' | '+r.period+' | '+(r.location||'')+'\n'+
@@ -400,7 +540,16 @@ function buildResumePrompt(jd, company, role) {
     'Name: '+pr.name+' | Stack: '+pr.stack+' | Link: '+pr.link+'\n'+
     (pr.bullets||'').split('\n').filter(b=>b.trim()).map(b=>'- '+b.trim()).join('\n')
   ).join('\n\n')
-  return 'You are an expert PM resume writer. Build a tailored resume for this candidate.\n\n'+
+
+  const inputLabel = inputType==='post' ? 'LINKEDIN POST (extract hiring person values and language)' : 'JOB DESCRIPTION'
+  const leadInstruction = {
+    payments: 'Lead experience section with payments/ICICI bullets. Projects section: JobBlitz first.',
+    jobblitz: 'Lead projects section with JobBlitz prominently. Frame ICICI bullets around technical delivery.',
+    recipe:   'Include Recipe Reel prominently. Frame as consumer product + AI builder.',
+    builder:  'Frame all bullets around shipping fast, building under constraints, owning end to end.'
+  }[leadWith] || ''
+
+  return 'You are an expert resume writer. Build a tailored resume for this candidate.\n\n'+
     'CANDIDATE PROFILE:\n'+
     'Name: '+p.name+'\n'+
     'Email: '+p.email+' | Phone: '+p.phone+' | LinkedIn: '+p.linkedin+' | GitHub: '+p.github+' | Location: '+p.location+'\n\n'+
@@ -414,32 +563,76 @@ function buildResumePrompt(jd, company, role) {
     'Product: '+p.skills.product+'\n\n'+
     'TARGET COMPANY: '+company+'\n'+
     'TARGET ROLE: '+role+'\n'+
-    'JOB DESCRIPTION:\n'+jd.slice(0,3000)+'\n\n'+
-    'OUTPUT INSTRUCTIONS:\n'+
-    'Return in this exact structure, nothing else, no preamble:\n\n'+
-    '==HEADER==\n'+
-    p.name+'\n'+
-    p.email+' | '+p.phone+' | '+p.linkedin+' | '+p.github+' | '+p.location+'\n\n'+
+    'ROLE TYPE: '+roleType+'\n\n'+
+    inputLabel+':\n'+inputText.slice(0,3000)+'\n\n'+
+    'LEAD INSTRUCTION: '+leadInstruction+'\n\n'+
+    'OUTPUT in this exact structure, nothing else:\n\n'+
+    '==HEADER==\n'+p.name+'\n'+p.email+' | '+p.phone+' | '+p.linkedin+' | '+p.github+' | '+p.location+'\n\n'+
     '==EXPERIENCE==\n'+
     '[Title] | [Company] | [period] | [location]\n'+
-    '- [most relevant bullet reworded to mirror JD keywords]\n'+
-    '(max 7 bullets per role, drop least relevant, lead with most relevant for this JD)\n\n'+
+    '- [bullet reworded to mirror input keywords, most relevant first]\n'+
+    '(max 7 bullets per role, drop least relevant)\n\n'+
     '==PROJECTS==\n'+
-    '[Project Name] | [stack] | [link]\n'+
-    '- [bullet]\n'+
-    '(most relevant project first)\n\n'+
+    '[Project Name] | [stack] | [link]\n- [bullet]\n'+
+    '(order projects by relevance to this input)\n\n'+
     '==EDUCATION==\n'+
-    '[Degree] | [Institution] | [Year]\n'+
-    'Coursework: [relevant coursework]\n\n'+
+    '[Degree] | [Institution] | [Year]\nCoursework: [relevant coursework]\n\n'+
     '==SKILLS==\n'+
-    'Payments: [existing skills]\n'+
-    'Technical: [existing skills]\n'+
-    'Product: [reworded to echo JD themes]\n\n'+
+    'Payments: [existing skills]\nTechnical: [existing skills]\nProduct: [reworded to echo input themes]\n\n'+
     'RULES:\n'+
     '- Never invent facts\n'+
     '- No em dashes anywhere\n'+
-    '- If a JD keyword genuinely fits but is not stated, add it wrapped in {NEW:keyword}\n'+
+    '- Reword existing bullets to naturally use keywords from the input\n'+
+    '- If a keyword from the input genuinely fits the background but is not stated, add it wrapped in {NEW:keyword}\n'+
+    '- For LinkedIn Post: extract the hiring person\'s values and language; mirror their framing\n'+
     '- Keep to one page'
+}
+
+function buildEmailPrompt(inputText, company, role) {
+  const p = S.profile
+  const inputLabel = inputType==='post' ? 'LINKEDIN POST' : 'JOB DESCRIPTION'
+  const modeRules = inputType==='post'
+    ? '- Read the post carefully for what the person values (speed, builder mindset, domain depth, hustle, etc.)\n'+
+      '- Mirror their language and energy naturally\n'+
+      '- Reference one specific thing from the post that genuinely resonates with your background\n'+
+      '- Do not reference a JD since there is none\n'
+    : '- Reference one specific thing from the JD that most candidates would overlook\n'+
+      '- Show you actually read it, not just the job title\n'
+
+  return 'Write a cold email for a job application. No em dashes anywhere.\n\n'+
+    'CANDIDATE:\nName: '+p.name+'\nEmail: '+p.email+'\nLinkedIn: '+p.linkedin+'\nGitHub: '+p.github+'\n\n'+
+    'BACKGROUND TO LEAD WITH:\n'+buildBackground()+'\n\n'+
+    'TONE: '+toneInstruction()+'\n\n'+
+    'TARGET COMPANY: '+company+'\nTARGET ROLE: '+(role||'the role')+'\nROLE TYPE: '+roleType+'\n\n'+
+    inputLabel+':\n'+inputText.slice(0,2500)+'\n\n'+
+    'RULES:\n'+
+    modeRules+
+    '- Subject line then email body\n'+
+    '- Under 130 words for body\n'+
+    '- No bullet points, no em dashes\n'+
+    '- Confident, not desperate\n'+
+    '- Format exactly as:\nSUBJECT: [subject]\n\n[email body]'
+}
+
+function buildDMPrompt(inputText, company, role) {
+  const p = S.profile
+  const inputLabel = inputType==='post' ? 'LINKEDIN POST' : 'JOB DESCRIPTION'
+  const modeRules = inputType==='post'
+    ? '- Mirror the energy of the post (casual post = casual DM, sharp post = sharp DM)\n'+
+      '- Reference one thing from the post that genuinely resonates\n'
+    : '- Reference one specific thing from the JD\n'
+
+  return 'Write a LinkedIn DM for a job application. No em dashes anywhere.\n\n'+
+    'CANDIDATE: '+p.name+'\nBACKGROUND: '+buildBackground()+'\n\n'+
+    'TONE: '+toneInstruction()+'\n\n'+
+    'TARGET COMPANY: '+company+'\nTARGET ROLE: '+(role||'the role')+'\n\n'+
+    inputLabel+':\n'+inputText.slice(0,1500)+'\n\n'+
+    'RULES:\n'+
+    modeRules+
+    '- Under 55 words\n'+
+    '- No em dashes\n'+
+    '- End with a question or call to action\n'+
+    '- Output ONLY the DM text'
 }
 
 // ── claude API ────────────────────────────────────────────────────────────────
@@ -456,7 +649,7 @@ async function claude(prompt, maxTokens) {
     body: JSON.stringify({model:MODEL, max_tokens:maxTokens||2000, messages:[{role:'user',content:prompt}]})
   })
   if (!r.ok) { const e=await r.json(); throw new Error(e.error?.message||'API error') }
-  const d = await r.json()
+  const d   = await r.json()
   const text = d.content[0].text
   const tok  = d.usage.input_tokens + d.usage.output_tokens
   const cost = d.usage.input_tokens*IN_COST + d.usage.output_tokens*OUT_COST
@@ -465,8 +658,8 @@ async function claude(prompt, maxTokens) {
 }
 
 function addCost(tok, cost) {
-  S.costs.sessionTokens += tok;  S.costs.sessionCost   += cost
-  S.costs.totalTokens   += tok;  S.costs.totalCost     += cost
+  S.costs.sessionTokens+=tok; S.costs.sessionCost+=cost
+  S.costs.totalTokens+=tok;   S.costs.totalCost+=cost
   updateCostUI(); persist()
 }
 
@@ -486,16 +679,25 @@ function updateCostUI() {
 
 // ── generate ──────────────────────────────────────────────────────────────────
 async function generate(type) {
-  const jd      = document.getElementById('jd-input').value.trim()
-  const company = document.getElementById('company-input').value.trim()
-  const role    = document.getElementById('role-input').value.trim()
-  if (!jd)      { toast('Paste job description first'); return }
-  if (!company) { toast('Enter company name'); return }
+  const inputText = document.getElementById('jd-input').value.trim()
+  const company   = document.getElementById('company-input').value.trim()
+  const role      = document.getElementById('role-input').value.trim()
+  if (!inputText) { toast(inputType==='post' ? 'Paste the LinkedIn post text first' : 'Paste job description first'); return }
+  if (!company)   { toast('Enter company name'); return }
+
+  // auto-detect before generating (only if customize section is collapsed)
+  const customizeOpen = !document.getElementById('customize-body').classList.contains('hidden')
+  if (!customizeOpen) {
+    autoDetectRoleType(inputText, role)
+    autoDetectTone(inputText)
+  }
+
   const btn = document.getElementById('gbtn-'+type)
   btn.classList.add('loading'); btn.disabled = true
+
   try {
-    if (type === 'resume') {
-      const { text } = await claude(buildResumePrompt(jd, company, role), 2000)
+    if (type==='resume') {
+      const { text } = await claude(buildResumePrompt(inputText, company, role), 2000)
       rawResumeText = text
       S.cur.resume  = text
       renderResume(text)
@@ -503,37 +705,16 @@ async function generate(type) {
       btn.classList.add('done')
       toast('Resume ready')
     }
-    if (type === 'email') {
-      const p = S.profile
-      const prompt =
-        'Write a concise cold email for a job application. No em dashes anywhere.\n\n'+
-        'CANDIDATE:\nName: '+p.name+'\nEmail: '+p.email+'\n'+
-        'Background: PM at ICICI Bank 2 years, UPI and RuPay CC infrastructure. IIT Delhi 2024.\n'+
-        'Built: JobBlitz (AI job discovery agent, '+p.github+'), Recipe Reel (Swiggy Builders 2026)\n'+
-        'LinkedIn: '+p.linkedin+'\n\n'+
-        'TARGET COMPANY: '+company+'\nTARGET ROLE: '+(role||'Product Manager')+'\n'+
-        'JOB DESCRIPTION:\n'+jd.slice(0,2000)+'\n\n'+
-        'Rules:\n- Subject line then email body\n- Under 130 words for body\n'+
-        '- Confident, not desperate\n- No bullet points, no em dashes\n'+
-        '- Mention JobBlitz only if role involves AI, agents, or building products\n'+
-        '- Format exactly as:\nSUBJECT: [subject]\n\n[email body]'
-      const { text } = await claude(prompt, 600)
+    if (type==='email') {
+      const { text } = await claude(buildEmailPrompt(inputText, company, role), 700)
       S.cur.email = text
       document.getElementById('out-email').textContent = text
       document.getElementById('result-email').classList.add('visible')
       btn.classList.add('done')
       toast('Email ready')
     }
-    if (type === 'dm') {
-      const p = S.profile
-      const prompt =
-        'Write a LinkedIn DM for a job application. No em dashes anywhere.\n\n'+
-        'CANDIDATE: '+p.name+', PM at ICICI Bank (UPI, RuPay CC), IIT Delhi 2024. Also built JobBlitz.\n'+
-        'TARGET COMPANY: '+company+'\nTARGET ROLE: '+(role||'Product Manager')+'\n'+
-        'JOB DESCRIPTION: '+jd.slice(0,1000)+'\n\n'+
-        'Rules:\n- Under 55 words\n- Casual and direct, not formal\n- No em dashes\n'+
-        '- End with a simple question or call to action\n- Output ONLY the DM text'
-      const { text } = await claude(prompt, 300)
+    if (type==='dm') {
+      const { text } = await claude(buildDMPrompt(inputText, company, role), 300)
       S.cur.dm = text
       document.getElementById('out-dm').textContent = text
       document.getElementById('result-dm').classList.add('visible')
@@ -565,16 +746,12 @@ function acceptKw(el) {
   toast('Keyword kept')
 }
 
-function copyResume() {
-  copyText(document.getElementById('out-resume').innerText)
-}
+function copyResume() { copyText(document.getElementById('out-resume').innerText) }
 
-// ── PDF export (uses blob URL + iframe to avoid script tag issues) ─────────────
+// ── PDF export ────────────────────────────────────────────────────────────────
 function exportPDF() {
-  if (!rawResumeText || !rawResumeText.includes('==HEADER==')) {
-    toast('Generate resume first'); return
-  }
-  const tpl  = document.getElementById('tpl-select')?.value || 'modern'
+  if (!rawResumeText||!rawResumeText.includes('==HEADER==')) { toast('Generate resume first'); return }
+  const tpl  = document.getElementById('tpl-select')?.value || 'professional'
   const html = buildPDFHTML(rawResumeText, tpl)
   const blob = new Blob([html], {type:'text/html'})
   const url  = URL.createObjectURL(blob)
@@ -587,6 +764,14 @@ function buildPDFHTML(text, tpl) {
   text = text.replace(/\{NEW:([^}]+)\}/g, '$1')
 
   const themes = {
+    professional: {
+      fonts: 'https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap',
+      body:  "font-family:'Calibri',sans-serif;font-size:10.5pt;color:#111;padding:0.6in 0.7in;line-height:1.4",
+      name:  "font-size:20pt;font-weight:700;color:#1F2937;letter-spacing:-.3px;margin-bottom:3px",
+      contact: "font-family:'Courier New',monospace;font-size:8pt;color:#555;margin-bottom:12px",
+      section: "font-size:9pt;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#C0392B;border-bottom:1.5px solid #C0392B;padding-bottom:2px;margin-top:14px;margin-bottom:7px;display:block",
+      roleTitle: "font-weight:700;font-size:10.5pt;color:#1F2937"
+    },
     modern: {
       fonts: 'https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap',
       body:  "font-family:'Outfit',sans-serif;font-size:10.5pt;color:#111;padding:0.65in 0.7in;line-height:1.4",
@@ -596,10 +781,10 @@ function buildPDFHTML(text, tpl) {
       roleTitle: "font-weight:600;font-size:10.5pt;color:#111"
     },
     minimal: {
-      fonts: 'https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=DM+Mono:wght@400&display=swap',
+      fonts: 'https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap',
       body:  "font-family:'Outfit',sans-serif;font-size:10.5pt;color:#000;padding:0.65in 0.7in;line-height:1.4",
       name:  "font-size:20pt;font-weight:700;color:#000;letter-spacing:-1px;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:6px",
-      contact: "font-family:'DM Mono',monospace;font-size:8.5pt;color:#555;margin-bottom:14px;margin-top:4px",
+      contact: "font-family:'Courier New',monospace;font-size:8.5pt;color:#555;margin-bottom:14px;margin-top:4px",
       section: "font-size:9pt;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#000;border-bottom:1px solid #ccc;padding-bottom:3px;margin-top:14px;margin-bottom:8px;display:block",
       roleTitle: "font-weight:600;font-size:10.5pt;color:#000"
     },
@@ -612,9 +797,8 @@ function buildPDFHTML(text, tpl) {
       roleTitle: "font-weight:600;font-size:10.5pt;color:#1a1a2e"
     }
   }
-  const th = themes[tpl] || themes.modern
+  const th = themes[tpl] || themes.professional
 
-  // parse sections
   const sections = {}
   const parts = text.split(/==(HEADER|EXPERIENCE|PROJECTS|EDUCATION|SKILLS)==/)
   for (let i=1; i<parts.length; i+=2) sections[parts[i]] = (parts[i+1]||'').trim()
@@ -627,30 +811,33 @@ function buildPDFHTML(text, tpl) {
     body += '<div style="'+th.contact+'">'+esc2(lines.slice(1).join(' | '))+'</div>'
   }
 
-  if (sections.EXPERIENCE) {
-    body += '<span style="'+th.section+'">Experience</span>'
-    body += parseRoleSection(sections.EXPERIENCE, th.roleTitle)
-  }
-
-  if (sections.PROJECTS) {
-    body += '<span style="'+th.section+'">Projects</span>'
-    const lines = sections.PROJECTS.split('\n')
-    let ul = false
-    lines.forEach(line => {
+  function parseSection(sectionText, isProj) {
+    let html = '', ul = false
+    sectionText.split('\n').forEach(line => {
       const t = line.trim()
       if (!t) return
       if (t.startsWith('-')) {
-        if (!ul) { body += '<ul style="padding-left:14px;margin-bottom:6px">'; ul=true }
-        body += '<li style="margin-bottom:2px;font-size:10pt;line-height:1.45">'+esc2(t.slice(1).trim())+'</li>'
+        if (!ul) { html += '<ul style="padding-left:14px;margin-bottom:6px">'; ul=true }
+        html += '<li style="margin-bottom:2px;font-size:10pt;line-height:1.45">'+esc2(t.slice(1).trim())+'</li>'
       } else if (t.includes('|')) {
-        if (ul) { body += '</ul>'; ul=false }
+        if (ul) { html += '</ul>'; ul=false }
         const pts = t.split('|').map(s=>s.trim())
-        body += '<div style="'+th.roleTitle+';margin-bottom:2px">'+esc2(pts[0])+'</div>'
-        if (pts[1]||pts[2]) body += '<div style="font-family:\'DM Mono\',monospace;font-size:8pt;color:#777;margin-bottom:3px">'+esc2([pts[1],pts[2]].filter(Boolean).join(' · '))+'</div>'
+        if (isProj) {
+          html += '<div style="'+th.roleTitle+';margin-bottom:2px">'+esc2(pts[0])+'</div>'
+          if (pts[1]||pts[2]) html += '<div style="font-family:\'Courier New\',monospace;font-size:8pt;color:#777;margin-bottom:3px">'+esc2([pts[1],pts[2]].filter(Boolean).join(' · '))+'</div>'
+        } else {
+          html += '<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px;margin-bottom:4px">'
+          html += '<span style="'+th.roleTitle+'">'+esc2(pts[0])+'</span>'
+          html += '<span style="font-family:\'Courier New\',monospace;font-size:8pt;color:#777">'+esc2(pts.slice(1).join(' · '))+'</span></div>'
+        }
       }
     })
-    if (ul) body += '</ul>'
+    if (ul) html += '</ul>'
+    return html
   }
+
+  if (sections.EXPERIENCE) { body += '<span style="'+th.section+'">Experience</span>'; body += parseSection(sections.EXPERIENCE, false) }
+  if (sections.PROJECTS)   { body += '<span style="'+th.section+'">Projects</span>';   body += parseSection(sections.PROJECTS, true) }
 
   if (sections.EDUCATION) {
     body += '<span style="'+th.section+'">Education</span>'
@@ -659,7 +846,7 @@ function buildPDFHTML(text, tpl) {
       const pts = lines[0].split('|').map(s=>s.trim())
       body += '<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px">'
       body += '<span style="'+th.roleTitle+'">'+esc2(pts[0])+'</span>'
-      body += '<span style="font-family:\'DM Mono\',monospace;font-size:8pt;color:#777">'+esc2(pts.slice(1).join(' · '))+'</span></div>'
+      body += '<span style="font-family:\'Courier New\',monospace;font-size:8pt;color:#777">'+esc2(pts.slice(1).join(' · '))+'</span></div>'
     }
     if (lines[1]) body += '<div style="font-size:9.5pt;color:#555;margin-top:3px">'+esc2(lines[1])+'</div>'
   }
@@ -668,54 +855,31 @@ function buildPDFHTML(text, tpl) {
     body += '<span style="'+th.section+'">Skills</span>'
     sections.SKILLS.split('\n').filter(l=>l.trim()).forEach(line => {
       const c = line.indexOf(':')
-      if (c > -1) body += '<div style="margin-bottom:4px;font-size:10pt"><span style="font-weight:600">'+esc2(line.slice(0,c))+':</span> '+esc2(line.slice(c+1).trim())+'</div>'
+      if (c>-1) body += '<div style="margin-bottom:4px;font-size:10pt"><span style="font-weight:600">'+esc2(line.slice(0,c))+':</span> '+esc2(line.slice(c+1).trim())+'</div>'
     })
   }
 
-  return '<!DOCTYPE html><html><head><meta charset="UTF-8">' +
-    '<link href="'+th.fonts+'" rel="stylesheet">' +
-    '<style>*{margin:0;padding:0;box-sizing:border-box}body{'+th.body+'}' +
-    'ul{padding-left:14px;margin-bottom:6px}li{margin-bottom:2px;font-size:10pt;line-height:1.45}' +
-    '@media print{body{padding:.5in}@page{margin:.5in;size:letter portrait}}' +
-    '</style></head><body>'+body+
-    '<scr'+'ipt>window.onload=function(){setTimeout(function(){window.print()},600)}<'+ '/script>' +
+  return '<!DOCTYPE html><html><head><meta charset="UTF-8">'+
+    '<link href="'+th.fonts+'" rel="stylesheet">'+
+    '<style>*{margin:0;padding:0;box-sizing:border-box}body{'+th.body+'}'+
+    'ul{padding-left:14px;margin-bottom:6px}li{margin-bottom:2px;font-size:10pt;line-height:1.45}'+
+    '@media print{body{padding:.5in}@page{margin:.5in;size:letter portrait}}</style>'+
+    '</head><body>'+body+
+    '<scr'+'ipt>window.onload=function(){setTimeout(function(){window.print()},600)}<'+'/scri'+'pt>'+
     '</body></html>'
-}
-
-function parseRoleSection(text, roleTitleCss) {
-  let html = '', ul = false
-  text.split('\n').forEach(line => {
-    const t = line.trim()
-    if (!t) return
-    if (t.startsWith('-')) {
-      if (!ul) { html += '<ul style="padding-left:14px;margin-bottom:6px">'; ul=true }
-      html += '<li style="margin-bottom:2px;font-size:10pt;line-height:1.45">'+esc2(t.slice(1).trim())+'</li>'
-    } else if (t.includes('|')) {
-      if (ul) { html += '</ul>'; ul=false }
-      const pts = t.split('|').map(s=>s.trim())
-      html += '<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px;margin-bottom:4px">'
-      html += '<span style="'+roleTitleCss+'">'+esc2(pts[0])+'</span>'
-      html += '<span style="font-family:\'DM Mono\',monospace;font-size:8pt;color:#777">'+esc2(pts.slice(1).join(' · '))+'</span></div>'
-    }
-  })
-  if (ul) html += '</ul>'
-  return html
 }
 
 // ── Q&A ───────────────────────────────────────────────────────────────────────
 function renderApplyQuestions() {
-  const el = document.getElementById('apply-questions')
-  if (!el) return
+  const el = document.getElementById('apply-questions'); if (!el) return
   el.innerHTML = S.questions.map(q => {
     const tailored = S.cur.answers[q.id]
     const answer   = tailored ? tailored.a : q.a
-    const safe     = esc(answer)
     return '<div style="margin-bottom:8px">'+
       '<div class="expand-header" id="exh-'+q.id+'" onclick="toggleExpand('+q.id+')">'+
-      '<span class="expand-title">'+esc(q.q)+'</span>'+
-      '<span class="expand-arrow">▼</span></div>'+
+      '<span class="expand-title">'+esc(q.q)+'</span><span class="expand-arrow">▼</span></div>'+
       '<div class="expand-body" id="exb-'+q.id+'">'+
-      '<div class="expand-answer" id="aans-'+q.id+'">'+safe+'</div>'+
+      '<div class="expand-answer" id="aans-'+q.id+'">'+esc(answer)+'</div>'+
       '<div class="expand-actions">'+
       '<button class="copy-btn" onclick="copyEl(\'aans-'+q.id+'\')">Copy</button>'+
       '<button class="copy-btn" id="abtn-'+q.id+'" onclick="generateAnswer('+q.id+')">Tailor to JD</button>'+
@@ -729,25 +893,23 @@ function toggleExpand(id) {
   h.classList.toggle('open',!open); b.classList.toggle('open',!open)
 }
 
-function copyEl(id) {
-  copyText(document.getElementById(id).textContent)
-}
+function copyEl(id) { copyText(document.getElementById(id).textContent) }
 
 async function generateAnswer(qId) {
-  const jd      = document.getElementById('jd-input').value.trim()
-  const company = document.getElementById('company-input').value.trim()
-  const role    = document.getElementById('role-input').value.trim()
-  if (!jd) { toast('Paste JD first'); return }
-  const q   = S.questions.find(x=>x.id===qId); if (!q) return
+  const inputText = document.getElementById('jd-input').value.trim()
+  const company   = document.getElementById('company-input').value.trim()
+  const role      = document.getElementById('role-input').value.trim()
+  if (!inputText) { toast('Paste JD or post first'); return }
+  const q = S.questions.find(x=>x.id===qId); if (!q) return
   const btn = document.getElementById('abtn-'+qId)
   if (btn) { btn.textContent='...'; btn.disabled=true }
   try {
-    const prompt =
-      'Tailor this answer for a specific job application. No em dashes.\n\n'+
+    const prompt = 'Tailor this answer for a specific job application. No em dashes.\n\n'+
       'CANDIDATE: '+S.profile.name+', PM at ICICI Bank (UPI, RuPay CC, NPCI), IIT Delhi 2024, built JobBlitz and Recipe Reel.\n'+
       'COMPANY: '+(company||'the target company')+'\nROLE: '+(role||'Product Manager')+'\n'+
-      'JD: '+jd.slice(0,1200)+'\n\nQUESTION: '+q.q+'\nDEFAULT ANSWER: '+q.a+'\n\n'+
-      'Rules: Replace [Company] with actual name. Reference JD specifics. Keep same facts. No em dashes. Output ONLY the tailored answer.'
+      'INPUT ('+inputType.toUpperCase()+'): '+inputText.slice(0,1200)+'\n\n'+
+      'QUESTION: '+q.q+'\nDEFAULT ANSWER: '+q.a+'\n\n'+
+      'Rules: Replace [Company] with actual name. Reference specifics from the input. Keep same facts. No em dashes. Output ONLY the tailored answer.'
     const { text } = await claude(prompt, 500)
     S.cur.answers[qId] = {q:q.q, a:text}
     const el = document.getElementById('aans-'+qId)
@@ -783,7 +945,7 @@ function editQ(id) {
     persist(); renderDefaultQuestions(); renderApplyQuestions(); toast('Saved')
   }
 }
-function deleteQ(id) { S.questions=S.questions.filter(x=>x.id!==id); persist(); renderDefaultQuestions(); renderApplyQuestions(); toast('Deleted') }
+function deleteQ(id)  { S.questions=S.questions.filter(x=>x.id!==id); persist(); renderDefaultQuestions(); renderApplyQuestions(); toast('Deleted') }
 function addDefaultQ() { const id=Date.now(); S.questions.push({id,q:'New question',a:'Your answer here'}); persist(); renderDefaultQuestions(); setTimeout(()=>editQ(id),100) }
 function addCustomQ() {
   const qt=prompt('Enter your question:'); if (!qt) return
@@ -796,16 +958,16 @@ function addCustomQ() {
 // ── profile ───────────────────────────────────────────────────────────────────
 function renderProfile() {
   const p=S.profile
-  document.getElementById('pr-name').value      = p.name||''
-  document.getElementById('pr-email').value     = p.email||''
-  document.getElementById('pr-phone').value     = p.phone||''
-  document.getElementById('pr-linkedin').value  = p.linkedin||''
-  document.getElementById('pr-github').value    = p.github||''
-  document.getElementById('pr-location').value  = p.location||''
-  document.getElementById('pr-degree').value    = p.education?.degree||''
-  document.getElementById('pr-inst').value      = p.education?.institution||''
-  document.getElementById('pr-year').value      = p.education?.year||''
-  document.getElementById('pr-coursework').value= p.education?.coursework||''
+  document.getElementById('pr-name').value       = p.name||''
+  document.getElementById('pr-email').value      = p.email||''
+  document.getElementById('pr-phone').value      = p.phone||''
+  document.getElementById('pr-linkedin').value   = p.linkedin||''
+  document.getElementById('pr-github').value     = p.github||''
+  document.getElementById('pr-location').value   = p.location||''
+  document.getElementById('pr-degree').value     = p.education?.degree||''
+  document.getElementById('pr-inst').value       = p.education?.institution||''
+  document.getElementById('pr-year').value       = p.education?.year||''
+  document.getElementById('pr-coursework').value = p.education?.coursework||''
   document.getElementById('pr-skills-payments').value = p.skills?.payments||''
   document.getElementById('pr-skills-tech').value     = p.skills?.tech||''
   document.getElementById('pr-skills-product').value  = p.skills?.product||''
@@ -872,16 +1034,16 @@ function saveProfile() {
 // ── history ───────────────────────────────────────────────────────────────────
 function saveToHistory() {
   const company=document.getElementById('company-input').value.trim()
-  const role=document.getElementById('role-input').value.trim()
-  const jd=document.getElementById('jd-input').value.trim()
-  const link=document.getElementById('link-input').value.trim()
-  if (!company||!jd) { toast('Need company name and JD'); return }
+  const role   =document.getElementById('role-input').value.trim()
+  const jd     =document.getElementById('jd-input').value.trim()
+  const link   =document.getElementById('link-input').value.trim()
+  if (!company||!jd) { toast('Need company name and input text'); return }
   S.history.unshift({
     id:Date.now(), company, role, jd, link,
+    inputType, roleType, leadWith, tone,
     date:new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}),
     applied:false,
-    resume:rawResumeText||'',
-    email:S.cur.email, dm:S.cur.dm, answers:{...S.cur.answers}
+    resume:rawResumeText||'', email:S.cur.email, dm:S.cur.dm, answers:{...S.cur.answers}
   })
   S.costs.totalApps++; S.todayCount++; S.today=new Date().toDateString()
   updateCostUI(); persist(); toast('Saved to history')
@@ -896,11 +1058,12 @@ function renderHistory() {
   el.innerHTML=S.history.map(h=>
     '<div class="hist-item" onclick="loadHistory('+h.id+')">'+
     '<div style="display:flex;align-items:flex-start;justify-content:space-between">'+
-    '<div><div class="hist-company">'+esc(h.company)+'</div><div class="hist-role">'+esc(h.role||'Product Manager')+'</div></div>'+
+    '<div><div class="hist-company">'+esc(h.company)+'</div><div class="hist-role">'+esc(h.role||'Role')+'</div></div>'+
     (h.applied?'<span class="badge-applied">Applied</span>':'')+
     '</div>'+
     '<div class="hist-meta"><span>'+h.date+'</span>'+
-    (h.link?'<span><a href="'+esc(h.link)+'" target="_blank" style="color:var(--blue);text-decoration:none" onclick="event.stopPropagation()">View JD</a></span>':'')+
+    (h.inputType==='post'?'<span style="color:var(--purple)">Post</span>':'<span style="color:var(--ghost)">JD</span>')+
+    (h.link?'<span><a href="'+esc(h.link)+'" target="_blank" style="color:var(--blue);text-decoration:none" onclick="event.stopPropagation()">View</a></span>':'')+
     (h.resume?'<span style="color:var(--green)">Resume</span>':'')+
     (h.email?'<span style="color:var(--blue)">Email</span>':'')+
     (!h.applied?'<button class="mark-btn" onclick="event.stopPropagation();markApplied('+h.id+')">Mark applied</button>':'')+
@@ -920,9 +1083,12 @@ function loadHistory(id) {
   document.getElementById('role-input').value   =h.role||''
   document.getElementById('link-input').value   =h.link||''
   S.cur={resume:h.resume||'',email:h.email||'',dm:h.dm||'',answers:h.answers||{}}
+  if (h.inputType) setInputType(h.inputType)
+  if (h.roleType)  setRoleType(h.roleType)
+  if (h.leadWith)  setLeadWith(h.leadWith)
+  if (h.tone)      setTone(h.tone)
   if (h.resume) {
-    rawResumeText=h.resume
-    renderResume(h.resume)
+    rawResumeText=h.resume; renderResume(h.resume)
     document.getElementById('result-resume').classList.add('visible')
     document.getElementById('gbtn-resume').classList.add('done')
   }
@@ -941,7 +1107,7 @@ function loadHistory(id) {
 
 function exportHistory() {
   const blob=new Blob([JSON.stringify(S.history,null,2)],{type:'application/json'})
-  const url=URL.createObjectURL(blob), a=document.createElement('a')
+  const url=URL.createObjectURL(blob),a=document.createElement('a')
   a.href=url; a.download='jobblitz_history_'+new Date().toISOString().slice(0,10)+'.json'
   a.click(); URL.revokeObjectURL(url); toast('Exported')
 }
@@ -1011,6 +1177,9 @@ hydrate()
 updateCostUI()
 renderApplyQuestions()
 document.getElementById('dot-header').className='status-dot'+(S.apiKey?' ok':'')
+// update template select default
+const tplSel=document.getElementById('tpl-select')
+if(tplSel) tplSel.value='professional'
 </script>
 </body>
 </html>
